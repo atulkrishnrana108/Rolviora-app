@@ -25,6 +25,7 @@ export default function CareerPage() {
   const [name,setName] = useState("");
   const [evidence,setEvidence] = useState("");
   const [letter,setLetter] = useState("");
+  const [letterBusy,setLetterBusy] = useState(false);
   const [question,setQuestion] = useState(0);
   const [answer,setAnswer] = useState("");
   const [feedback,setFeedback] = useState<string[]>([]);
@@ -61,6 +62,16 @@ export default function CareerPage() {
     } finally { setChecking(false); }
   }
   function changeTab(t: Tab) { setTab(t); setMessage(""); }
+  async function saveLetterPdf() {
+    if (!letter.trim() || letterBusy) return;
+    setLetterBusy(true); setMessage("");
+    try {
+      const { downloadCoverLetter } = await import("@/lib/resume-export");
+      await downloadCoverLetter(letter, name);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "PDF could not be generated. Try Print / Save PDF.");
+    } finally { setLetterBusy(false); }
+  }
   function updateApplication(id: string, patch: Partial<Workspace["applications"][number]>) {
     updateWorkspace(x => ({...x,applications:x.applications.map(a => a.job.id === id ? {...a,...patch,updated:new Date().toISOString()} : a)}));
   }
@@ -100,6 +111,7 @@ export default function CareerPage() {
     } catch { setMarketMessage("Salary listings could not be loaded."); }
   }
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className={tab === "Cover letter" ? "builder-ui" : undefined}>
     <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">Rolviora</p>
     <h1 className="mt-2 text-3xl font-extrabold">Career workspace</h1>
     <p className="mt-2 text-sm text-slate-600">Your applications, preparation and documents are saved in this browser. Export important drafts before switching devices.</p>
@@ -178,7 +190,11 @@ export default function CareerPage() {
         <label className="block text-sm">Relevant achievement<textarea className={field} value={evidence} onChange={e => setEvidence(e.target.value)}/></label>
         <button className={button} onClick={() => setLetter(coverLetter(name,title,company,skillList,evidence))}>Generate draft</button>
         <textarea rows={12} className={field} value={letter} onChange={e => setLetter(e.target.value)} placeholder="Edit your letter here"/>
-        <button className={button} disabled={!letter} onClick={() => downloadText("cover-letter.txt",letter)}>Download letter</button>
+        <div className="flex flex-wrap gap-2">
+          <button className={button} disabled={!letter.trim() || letterBusy} onClick={() => void saveLetterPdf()}>{letterBusy ? "Preparing PDF…" : "Download PDF"}</button>
+          <button className={button} disabled={!letter.trim()} onClick={() => window.print()}>Print / Save PDF</button>
+          <button className={button} disabled={!letter.trim()} onClick={() => downloadText("cover-letter.txt",letter)}>Download text</button>
+        </div>
       </>}
       {tab === "Resume improvements" && <>
         <label className="block text-sm">Paste resume text or use a saved version<textarea className={field} rows={6} value={resumeText} onChange={e => setResumeText(e.target.value)}/></label>
@@ -212,5 +228,7 @@ export default function CareerPage() {
       <button className={button} onClick={() => { const d = w.versions[0]?.draft; if(!d) {setMessage("Save a resume version first.");return;} updateWorkspace(x => ({...x,portfolio:{name:d.name,headline:d.headline,bio:d.summary,projects:d.projects.map(p => p.title+"\n"+p.details+"\n"+p.link).join("\n\n"),certificates:d.certificates.map(c => c.title+" "+c.issuer).join("\n"),links:d.links}}));setMessage("Portfolio filled from the latest version."); }}>Fill from latest resume</button>
       <button className={button} onClick={exportPortfolio}>Download portfolio HTML</button>
     </section>}
+    </div>
+    {tab === "Cover letter" && <div className="print-only" style={{whiteSpace:"pre-wrap",fontFamily:"system-ui, sans-serif",fontSize:"11pt",lineHeight:1.5,color:"#111"}}>{letter}</div>}
   </main>;
 }

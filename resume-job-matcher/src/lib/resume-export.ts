@@ -26,6 +26,31 @@ export async function downloadResume(d: ResumeDraft) {
   doc.save(filename + "-resume.pdf");
 }
 
+export async function downloadCoverLetter(letter: string, name: string) {
+  if (!letter.trim()) throw Error("Write a letter first.");
+  if (/[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u20a0-\u20cf]/u.test(letter)) {
+    throw Error("Use Print / Save PDF for characters outside the included font.");
+  }
+  const [{ jsPDF }, [regular]] = await Promise.all([import("jspdf"), fonts()]);
+  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  doc.addFileToVFS("NotoSans-Regular.ttf", regular);
+  doc.addFont("NotoSans-Regular.ttf", "NotoSans", "normal");
+  doc.setFont("NotoSans", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor("#172033");
+  let y = 24;
+  for (const paragraph of letter.replace(/\r\n?/g, "\n").split("\n")) {
+    const lines = paragraph.trim() ? doc.splitTextToSize(paragraph.trim(), 170) as string[] : [""];
+    for (const line of lines) {
+      if (y > 273) { doc.addPage(); y = 24; }
+      if (line) doc.text(line, 20, y);
+      y += 5.5;
+    }
+  }
+  const filename = name.trim().replace(/[^\p{L}\p{N} -]/gu, "").replace(/\s+/g, "-") || "Rolviora";
+  doc.save(filename + "-cover-letter.pdf");
+}
+
 export function renderResumePdf(d: ResumeDraft, doc: PdfDocument, regular: string, bold: string) {
   doc.addFileToVFS("NotoSans-Regular.ttf", regular);
   doc.addFont("NotoSans-Regular.ttf", "NotoSans", "normal");
