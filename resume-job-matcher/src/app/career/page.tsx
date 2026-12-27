@@ -6,11 +6,14 @@ import { readWorkspace, emptyWorkspace, updateWorkspace, STATUSES, uid, checkAle
 import { readDraft, draftToText, type ResumeDraft } from "@/lib/resume-builder";
 import { extractSkills } from "@/lib/skills";
 import VoiceInterview from "@/components/VoiceInterview";
+import CareerTools, { type CareerTool } from "@/components/CareerTools";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const button = "rounded-full border border-indigo-200 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50";
 const panel = "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm";
-const tabs = ["Dashboard","Applications","Alerts","Resume versions","Interview practice","Cover letter","Resume improvements","Salary insights","Portfolio"] as const;
+const toolTabs = ["Resume tailor","Job comparison","Interview calendar","Scam checker","Skill progress"] as const;
+const tabs = ["Dashboard","Applications","Alerts","Resume versions","Interview practice","Cover letter","Resume improvements","Salary insights","Portfolio", ...toolTabs] as const;
+const toolLinks: Record<string, CareerTool> = { tailor:"Resume tailor", compare:"Job comparison", calendar:"Interview calendar", scam:"Scam checker", skills:"Skill progress" };
 type Tab = typeof tabs[number];
 
 export default function CareerPage() {
@@ -42,6 +45,8 @@ export default function CareerPage() {
       if (!active) return;
       const saved = readWorkspace();
       setW(saved);
+      const requested = new URLSearchParams(window.location.search).get("tool") || "";
+      if (Object.prototype.hasOwnProperty.call(toolLinks, requested)) setTab(toolLinks[requested]);
       setReminderCutoff(new Date(Date.now()+3*86400000).toISOString().slice(0,10));
       if (saved.selectedJob) { setTitle(saved.selectedJob.title); setCompany(saved.selectedJob.company); setRequirements(saved.selectedJob.requiredSkills.join(", ")); }
       if (saved.versions[0]) { setName(saved.versions[0].draft.name); setResumeText(JSON.stringify(saved.versions[0].draft)); setSkills(saved.versions[0].draft.skills); }
@@ -128,6 +133,7 @@ export default function CareerPage() {
       {due.filter(a => { const date = a.interview || a.deadline; return date && reminderCutoff && date <= reminderCutoff; }).map(a =>
         <p key={a.job.id} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Date reminder · {a.job.title} · {a.interview || a.deadline}</p>)}
       <Link href="/jobs" className={button}>Explore opportunities →</Link> <Link href="/resume-builder" className={button}>Open resume builder →</Link>
+      <section className={panel}><h2 className="font-extrabold">Career tools</h2><div className="mt-3 flex flex-wrap gap-2">{toolTabs.map(t => <button key={t} className={button} onClick={() => changeTab(t)}>{t}</button>)}</div></section>
     </div>}
     {tab === "Applications" && <section className="space-y-3"><h2 className="text-xl font-extrabold">Application tracker</h2>
       {!w.applications.length && <p>Expand a job card and choose Track application to add it here. <Link href="/jobs" className="text-indigo-700 underline">Find jobs</Link></p>}
@@ -228,6 +234,7 @@ export default function CareerPage() {
       <button className={button} onClick={() => { const d = w.versions[0]?.draft; if(!d) {setMessage("Save a resume version first.");return;} updateWorkspace(x => ({...x,portfolio:{name:d.name,headline:d.headline,bio:d.summary,projects:d.projects.map(p => p.title+"\n"+p.details+"\n"+p.link).join("\n\n"),certificates:d.certificates.map(c => c.title+" "+c.issuer).join("\n"),links:d.links}}));setMessage("Portfolio filled from the latest version."); }}>Fill from latest resume</button>
       <button className={button} onClick={exportPortfolio}>Download portfolio HTML</button>
     </section>}
+    {toolTabs.some(t => t === tab) && <CareerTools tool={tab as CareerTool} workspace={w}/>}
     </div>
     {tab === "Cover letter" && <div className="print-only" style={{whiteSpace:"pre-wrap",fontFamily:"system-ui, sans-serif",fontSize:"11pt",lineHeight:1.5,color:"#111"}}>{letter}</div>}
   </main>;

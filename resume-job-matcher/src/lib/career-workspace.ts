@@ -8,7 +8,7 @@ export type Application = { job: Job; status: ApplicationStatus; deadline: strin
 export type Alert = { sector?: string; level?: string; id: string; query: string; country: string; city: string; types: string[]; workplace: string; seen: string[]; lastChecked: string; newJobs: Job[]; error?: string };
 export type Version = { id: string; name: string; draft: ResumeDraft; created: string };
 export type Portfolio = { name: string; headline: string; bio: string; projects: string; certificates: string; links: string };
-export type Workspace = { practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
+export type Workspace = { practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; comparisonJobs?: Job[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
 const KEY = "skillmatch-career-workspace-v1";
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 export const emptyWorkspace = (): Workspace => ({applications:[],alerts:[],versions:[],portfolio:{name:"",headline:"",bio:"",projects:"",certificates:"",links:""}});
