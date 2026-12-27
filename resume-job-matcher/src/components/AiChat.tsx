@@ -38,7 +38,7 @@ export default function AiChat({ report }: { report?: AssistantReport | null }) 
     } finally { if (!abort.signal.aborted) setBusy(false); }
   }
   return <div>
-    <p className="rounded-2xl bg-indigo-50 p-3 text-sm text-slate-800">Ask in Hindi, Hinglish or English. I can help with SkillMatch or general questions.</p>
+    <p className="rounded-2xl bg-indigo-50 p-3 text-sm text-slate-800">Ask in Hindi, Hinglish or English. I can help with Rolviora or general questions.</p>
     {report && <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
       <input type="checkbox" checked={includeReport} onChange={e => setIncludeReport(e.target.checked)} className="mt-1" />
       Include a summary of this report in my AI requests

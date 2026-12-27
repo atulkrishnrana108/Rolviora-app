@@ -112,7 +112,7 @@ export default function ResumeBuilder() {
       const value = readDraft(JSON.parse(await file.text()));
       if (!value) throw Error();
       setPending(value); setMessage("Choose whether to merge or replace your current draft.");
-    } catch { setMessage("This is not a valid SkillMatch draft file."); }
+    } catch { setMessage("This is not a valid Rolviora draft file."); }
   }
   function saveLocal() {
     try { localStorage.setItem(KEY,JSON.stringify(draft)); setSavedAvailable(true); setMessage("Draft saved in this browser on this device."); }

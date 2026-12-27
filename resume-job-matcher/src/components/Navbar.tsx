@@ -29,7 +29,7 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" onClick={close} className="flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
-          <span className="text-xl font-extrabold tracking-tight text-slate-950">SkillMatch<span className="block text-[10px] font-bold uppercase tracking-widest text-indigo-700">Career workspace</span></span>
+          <span className="text-xl font-extrabold tracking-tight text-slate-950">Rolviora<span className="block text-[10px] font-bold uppercase tracking-widest text-indigo-700">Career workspace</span></span>
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {main.map(({href, label}) => <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined}

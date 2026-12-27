@@ -38,7 +38,7 @@ export function downloadStyledReport(r: Report) {
   const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable");const c=ctx;let y=0;
   function box(x:number,t:number,w:number,h:number,color:string|CanvasGradient){c.fillStyle=color;c.beginPath();c.roundRect(x,t,w,h,18);c.fill();}
   function txt(s:string,x:number,t:number,size:number,color="#172554",bold=false){c.font=(bold?"700 ":"400 ")+size+"px Arial";c.fillStyle=color;c.fillText(s,x,t);}
-  function page(){c.fillStyle="#f1f5f9";c.fillRect(0,0,1400,990);y=48;txt("SkillMatch / Resume Report",48,y+20,22,"#4338ca",true);y+=48;}
+  function page(){c.fillStyle="#f1f5f9";c.fillRect(0,0,1400,990);y=48;txt("Rolviora / Resume Report",48,y+20,22,"#4338ca",true);y+=48;}
   function save(){pages.push(Uint8Array.from(atob(canvas.toDataURL("image/jpeg",.94).split(",")[1]),ch=>ch.charCodeAt(0)));}
   function room(h:number){if(y+h>940){save();page();}}
   function wrap(s:string,width:number,size:number):string[]{c.font=size+"px Arial";const a:string[]=[];let l="";for(const w of s.split(/\s+/)){const t=l?l+" "+w:w;if(l&&c.measureText(t).width>width){a.push(l);l=w;}else l=t;}if(l)a.push(l);return a;}

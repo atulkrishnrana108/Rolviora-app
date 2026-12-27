@@ -318,7 +318,7 @@ export function SkillMatchHero3D({
       data-reduced-motion={!motionActive ? "true" : "false"}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      aria-label="Interactive 3D SkillMatch career scene featuring a floating resume document, orbiting skill badges, and a glowing job-match card"
+      aria-label="Interactive 3D Rolviora career scene featuring a floating resume document, orbiting skill badges, and a glowing job-match card"
       className={`sm-hero-perspective relative mx-auto flex min-h-[500px] w-full max-w-[640px] select-none items-center justify-center overflow-visible pt-6 pb-14 sm:min-h-[540px] sm:py-8 lg:min-h-[580px] ${className}`}
       style={
         {

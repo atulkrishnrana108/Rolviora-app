@@ -44,7 +44,7 @@ export default function ColorPicker() {
         <button type="button" aria-label="Close color settings" onClick={() => { setOpen(false); trigger.current?.focus(); }}
           className="rounded-lg p-1 text-slate-600"><X className="h-4 w-4" /></button>
       </div>
-      <p className="mt-1 text-xs text-slate-500">Personalize SkillMatch on this browser.</p>
+      <p className="mt-1 text-xs text-slate-500">Personalize Rolviora on this browser.</p>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {ACCENT_PRESETS.map(p => <button key={p.color} type="button" aria-pressed={color === p.color} onClick={() => choose(p.color)}
           className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 p-2 text-xs font-bold text-slate-700">

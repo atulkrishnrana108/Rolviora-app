@@ -99,7 +99,7 @@ export default function CareerPage() {
     } catch { setMarketMessage("Salary listings could not be loaded."); }
   }
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">SkillMatch</p>
+    <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">Rolviora</p>
     <h1 className="mt-2 text-3xl font-extrabold">Career workspace</h1>
     <p className="mt-2 text-sm text-slate-600">Your applications, preparation and documents are saved in this browser. Export important drafts before switching devices.</p>
     <div className="my-5 flex flex-wrap gap-2">{tabs.map(t => <button key={t} onClick={() => changeTab(t)} aria-pressed={tab===t} className={tab===t ? "rounded-full bg-indigo-700 px-4 py-2 text-sm font-bold text-white" : button}>{t}</button>)}</div>

@@ -66,9 +66,9 @@ export default function ChatLauncher() {
 
   function close() { setOpen(false); launch.current?.focus(); }
   return <aside className="chat-launcher fixed z-[60] flex max-w-[calc(100vw-2rem)] flex-col items-end gap-3">
-    {open && <div ref={panel} tabIndex={-1} id="floating-chat" role="region" aria-label="SkillMatch guide" className="chat-panel w-[min(410px,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl">
+    {open && <div ref={panel} tabIndex={-1} id="floating-chat" role="region" aria-label="Rolviora guide" className="chat-panel w-[min(410px,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <div><h2 className="text-lg font-extrabold text-slate-900">SkillMatch guide</h2><p className="text-xs text-slate-500">Step-by-step help</p></div>
+        <div><h2 className="text-lg font-extrabold text-slate-900">Rolviora guide</h2><p className="text-xs text-slate-500">Step-by-step help</p></div>
         <button type="button" onClick={close} aria-label="Close chat" className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><X className="h-5 w-5" /></button>
       </div>
       {id && status === "loading" && <p role="status" className="p-3 text-sm">Loading your report…</p>}
