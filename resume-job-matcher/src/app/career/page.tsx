@@ -5,6 +5,7 @@ import Link from "next/link";
 import { readWorkspace, emptyWorkspace, updateWorkspace, STATUSES, uid, checkAlert, interviewQuestions, answerFeedback, coverLetter, downloadText, improvementTips, learningSteps, type Workspace, type Alert, type ApplicationStatus, type Portfolio } from "@/lib/career-workspace";
 import { readDraft, draftToText, type ResumeDraft } from "@/lib/resume-builder";
 import { extractSkills } from "@/lib/skills";
+import VoiceInterview from "@/components/VoiceInterview";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const button = "rounded-full border border-indigo-200 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50";
@@ -157,6 +158,10 @@ export default function CareerPage() {
       <label className="block text-sm">Your skills, comma separated<input className={field} value={skills} onChange={e => setSkills(e.target.value)}/></label>
       <label className="block text-sm">Role requirements, comma separated<input className={field} value={requirements} onChange={e => setRequirements(e.target.value)}/></label>
       {tab === "Interview practice" && <>
+        <VoiceInterview questions={questions} onSave={(q, a) => {
+          updateWorkspace(x => ({...x,practice:[{question:q,answer:a,date:new Date().toISOString()},...(x.practice || [])].slice(0,100)}));
+        }} />
+        <h3 className="font-extrabold">Written practice</h3>
         <p className="font-bold">Question {question+1} of {questions.length}</p><p>{questions[question]}</p>
         <textarea className={field} placeholder="Write your practice answer" value={answer} onChange={e => setAnswer(e.target.value)}/>
         <button className={button} disabled={!answer.trim()} onClick={() => setFeedback(answerFeedback(answer))}>Review answer</button>
