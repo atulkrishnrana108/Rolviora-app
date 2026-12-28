@@ -1,3 +1,5 @@
+import { ensureIdentity, sameOrigin } from "@/lib/account-server";
+import { owners } from "@/db/account-schema";
 import { db, dbReady } from "@/db";
 import { analyses, jobs, jobMatches } from "@/db/schema";
 import { NextRequest, NextResponse } from "next/server";
@@ -26,6 +28,7 @@ async function ensureJobs() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   await dbReady;
   if (process.env.JOB_FEED_MODE === "sample") await ensureJobs();
   let targetRole: string | null = null;
@@ -111,6 +114,7 @@ export async function POST(req: NextRequest) {
     jobSearchMessage = result.message;
   }
 
+  const user = await ensureIdentity();
   const [analysis] = await db.insert(analyses).values({
     rawText: text.slice(0, 20000),
     fileName,
@@ -128,6 +132,8 @@ export async function POST(req: NextRequest) {
     targetType: targetType && targetType !== "All" ? targetType : null,
     targetWorkplace: targetWorkplace && targetWorkplace !== "All" ? targetWorkplace : null,
   }).returning();
+
+  await db.insert(owners).values({ analysisId: analysis.id, accountId: user.id });
 
   const scored = candidates.map(job => {
     const m = computeMatch(skills, job as any, experienceMonths / 12, evidence);

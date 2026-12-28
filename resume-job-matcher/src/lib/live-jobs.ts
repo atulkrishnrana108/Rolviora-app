@@ -1,5 +1,5 @@
 import { db, dbReady } from "@/db";
-import { jobs, savedJobs } from "@/db/schema";
+import { jobs } from "@/db/schema";
 import { extractSkills } from "@/lib/skills";
 import { matchesPreferences, matchesRole, matchesSearch, listingType, roleQuery, type JobPreferences } from "@/lib/job-preferences";
 import { youth4work, remotive } from "@/lib/extra-job-feeds";
@@ -127,9 +127,8 @@ export async function searchLiveJobs(p: JobPreferences) {
     const [saved] = await db.insert(jobs).values(row).onConflictDoUpdate({ target: jobs.externalId, set: updates }).returning();
     if (saved) stored.push(saved);
   }
-  const saved = await db.select({ jobId: savedJobs.jobId }).from(savedJobs);
-  const savedIds = new Set(saved.map(s => s.jobId));
+
   const message = !stored.length ? (failed ? "Some sources could not be reached. Retry or broaden your filters." : "No listings matched these filters. Try a broader role or location.") :
     failed ? "Some sources were unavailable. Results may be incomplete." : "Listings are filtered by your preferences. Check the original posting for details.";
-  return { jobs: stored.map(j => ({ ...j, isSaved: savedIds.has(j.id) })), message, sourceStatus };
+  return { jobs: stored.map(j => ({ ...j, isSaved: false })), message, sourceStatus };
 }

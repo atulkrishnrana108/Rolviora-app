@@ -6,17 +6,20 @@ import { readWorkspace, emptyWorkspace, updateWorkspace, STATUSES, uid, checkAle
 import { readDraft, draftToText, type ResumeDraft } from "@/lib/resume-builder";
 import { extractSkills } from "@/lib/skills";
 import VoiceInterview from "@/components/VoiceInterview";
+import MoreCareerTools, { moreTools, type MoreTool } from "@/components/MoreCareerTools";
+import { useLanguage } from "@/lib/language";
 import CareerTools, { type CareerTool } from "@/components/CareerTools";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const button = "rounded-full border border-indigo-200 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50";
 const panel = "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm";
 const toolTabs = ["Resume tailor","Job comparison","Interview calendar","Scam checker","Skill progress"] as const;
-const tabs = ["Dashboard","Applications","Alerts","Resume versions","Interview practice","Cover letter","Resume improvements","Salary insights","Portfolio", ...toolTabs] as const;
-const toolLinks: Record<string, CareerTool> = { tailor:"Resume tailor", compare:"Job comparison", calendar:"Interview calendar", scam:"Scam checker", skills:"Skill progress" };
+const tabs = ["Dashboard","Applications","Alerts","Resume versions","Interview practice","Cover letter","Resume improvements","Salary insights","Portfolio", ...toolTabs, ...moreTools] as const;
+const toolLinks: Record<string, Tab> = { tailor:"Resume tailor", compare:"Job comparison", calendar:"Interview calendar", scam:"Scam checker", skills:"Skill progress", quiz:"Skill tests", code:"Coding practice", analytics:"Application analytics", email:"Email assistant", offers:"Offer comparison" };
 type Tab = typeof tabs[number];
 
 export default function CareerPage() {
+  const { t:translate } = useLanguage();
   const [w,setW] = useState<Workspace>(emptyWorkspace);
   const [tab,setTab] = useState<Tab>("Dashboard");
   const [message,setMessage] = useState("");
@@ -119,8 +122,8 @@ export default function CareerPage() {
     <div className={tab === "Cover letter" ? "builder-ui" : undefined}>
     <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">Rolviora</p>
     <h1 className="mt-2 text-3xl font-extrabold">Career workspace</h1>
-    <p className="mt-2 text-sm text-slate-600">Your applications, preparation and documents are saved in this browser. Export important drafts before switching devices.</p>
-    <div className="my-5 flex flex-wrap gap-2">{tabs.map(t => <button key={t} onClick={() => changeTab(t)} aria-pressed={tab===t} className={tab===t ? "rounded-full bg-indigo-700 px-4 py-2 text-sm font-bold text-white" : button}>{t}</button>)}</div>
+    <p className="mt-2 text-sm text-slate-600">{translate("Your workspace is saved in this browser. Use Account to copy it across devices.")}</p>
+    <div className="my-5 flex flex-wrap gap-2">{tabs.map(t => <button key={t} onClick={() => changeTab(t)} aria-pressed={tab===t} className={tab===t ? "rounded-full bg-indigo-700 px-4 py-2 text-sm font-bold text-white" : button}>{translate(t)}</button>)}</div>
     {message && <p role="status" className="mb-3 rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900">{message}</p>}
     {tab === "Dashboard" && <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">{[["Applications",w.applications.length,"Applications"],["Saved searches",w.alerts.length,"Alerts"],["Resume versions",w.versions.length,"Resume versions"]].map(([l,n,t]) => <button key={l} className={panel+" text-left"} onClick={() => changeTab(t as Tab)}><p className="text-2xl font-extrabold">{n}</p><p className="text-sm text-slate-600">{l}</p></button>)}</div>
@@ -128,7 +131,7 @@ export default function CareerPage() {
         {due.length ? due.map(a => <p key={a.job.id} className="mt-2 text-sm">{a.job.title} · {a.interview ? "Interview "+a.interview : ""} {a.deadline ? "Deadline "+a.deadline : ""}</p>) : <p className="mt-2 text-sm text-slate-500">Add dates to an application to see them here.</p>}
       </section>
       {w.selectedJob && <section className={panel}><h2 className="font-extrabold">Selected role · {w.selectedJob.title}</h2>
-        <div className="mt-3 flex flex-wrap gap-2">{(["Interview practice","Cover letter","Resume improvements","Salary insights"] as Tab[]).map(t => <button key={t} className={button} onClick={() => changeTab(t)}>{t}</button>)}</div>
+        <div className="mt-3 flex flex-wrap gap-2">{(["Interview practice","Cover letter","Resume improvements","Salary insights"] as Tab[]).map(t => <button key={t} className={button} onClick={() => changeTab(t)}>{translate(t)}</button>)}</div>
       </section>}
       {due.filter(a => { const date = a.interview || a.deadline; return date && reminderCutoff && date <= reminderCutoff; }).map(a =>
         <p key={a.job.id} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Date reminder · {a.job.title} · {a.interview || a.deadline}</p>)}
@@ -235,6 +238,7 @@ export default function CareerPage() {
       <button className={button} onClick={exportPortfolio}>Download portfolio HTML</button>
     </section>}
     {toolTabs.some(t => t === tab) && <CareerTools tool={tab as CareerTool} workspace={w}/>}
+    {moreTools.some(t => t === tab) && <MoreCareerTools key={tab} tool={tab as MoreTool} workspace={w}/>}
     </div>
     {tab === "Cover letter" && <div className="print-only" style={{whiteSpace:"pre-wrap",fontFamily:"system-ui, sans-serif",fontSize:"11pt",lineHeight:1.5,color:"#111"}}>{letter}</div>}
   </main>;

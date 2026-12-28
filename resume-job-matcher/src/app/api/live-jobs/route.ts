@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { savedIds } from "@/lib/account-server";
 import { searchLiveJobs } from "@/lib/live-jobs";
 export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const p = req.nextUrl.searchParams;
   const result = await searchLiveJobs({ query: p.get("q"), country: p.get("country"), city: p.get("city"), type: p.get("type"), workplace: p.get("workplace") });
+  const saved = await savedIds();
+  result.jobs = result.jobs.map(j => ({ ...j, isSaved: saved.has(j.id) }));
   const level = p.get("level");
   if (level && level !== "All") {
     const jobs = result.jobs.filter(j => j.experienceLevel === level || (level === "Entry" && j.experienceLevel === "Junior"));

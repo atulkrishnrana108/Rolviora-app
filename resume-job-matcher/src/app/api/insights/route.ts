@@ -1,3 +1,4 @@
+import { ownsAnalysis, sameOrigin, validId } from "@/lib/account-server";
 import { db, dbReady } from "@/db";
 import { analyses, jobs } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -7,10 +8,12 @@ import { estimateSalary, generateSuggestions, generateCoverLetter, atsBreakdown,
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   await dbReady;
   const body = await req.json().catch(() => ({}));
   const { analysisId, country, city, jobId } = body;
 
+  if (!await ownsAnalysis(analysisId)) return NextResponse.json({ error: "Analysis not found" }, { status: 404 });
   const [a] = await db.select().from(analyses).where(eq(analyses.id, analysisId)).limit(1);
   if (!a) return NextResponse.json({ error: "Analysis not found" }, { status: 404 });
 
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest) {
 
   let coverLetter = "";
   let jobInfo = null;
-  if (jobId) {
+  if (jobId && validId(jobId)) {
     const [job] = await db.select().from(jobs).where(eq(jobs.id, jobId)).limit(1);
     if (job) {
       jobInfo = { title: job.title, company: job.company, city: job.city, country: job.country };

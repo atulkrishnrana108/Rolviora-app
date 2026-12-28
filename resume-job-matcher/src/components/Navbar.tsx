@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Briefcase, ChevronDown, FileSearch, FileText, Menu, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import LanguagePicker from "@/components/LanguagePicker";
+import { useLanguage } from "@/lib/language";
 import ColorPicker from "@/components/ColorPicker";
 
 const main = [
@@ -15,11 +17,12 @@ const main = [
 ];
 const extra = [
   ["/jd-match", "Job description match"], ["/career", "Career tools"],
-  ["/saved", "Saved jobs"], ["/history", "Analysis history"],
+  ["/account", "Account"], ["/saved", "Saved jobs"], ["/history", "Analysis history"],
 ];
 
 export default function Navbar() {
   const path = usePathname();
+  const { t } = useLanguage();
   const [mobile, setMobile] = useState(false);
   const more = useRef<HTMLDetailsElement>(null);
   const isActive = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
@@ -29,19 +32,20 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" onClick={close} className="flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
-          <span className="text-xl font-extrabold tracking-tight text-slate-950">Rolviora<span className="block text-[10px] font-bold uppercase tracking-widest text-indigo-700">Career workspace</span></span>
+          <span className="text-xl font-extrabold tracking-tight text-slate-950">Rolviora<span className="block text-[10px] font-bold uppercase tracking-widest text-indigo-700">{t("Career workspace")}</span></span>
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {main.map(({href, label}) => <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined}
-            className={`rounded-full px-3 py-2 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-100"}`}>{label}</Link>)}
+            className={`rounded-full px-3 py-2 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-100"}`}>{t(label)}</Link>)}
           <details ref={more} className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100">More <ChevronDown className="h-4 w-4" /></summary>
+            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100">{t("More")} <ChevronDown className="h-4 w-4" /></summary>
             <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
-              {extra.map(([href,label]) => <Link key={href} href={href} onClick={close} className={`block rounded-xl px-3 py-2 text-sm font-semibold ${isActive(href) ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50"}`}>{label}</Link>)}
+              {extra.map(([href,label]) => <Link key={href} href={href} onClick={close} className={`block rounded-xl px-3 py-2 text-sm font-semibold ${isActive(href) ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50"}`}>{t(label)}</Link>)}
             </div>
           </details>
         </nav>
         <div className="flex items-center gap-2">
+          <LanguagePicker />
           <ColorPicker />
           <ThemeToggle />
           <button type="button" aria-label={mobile ? "Close navigation" : "Open navigation"} aria-expanded={mobile} aria-controls="mobile-navigation" onClick={() => setMobile(!mobile)}
@@ -50,7 +54,7 @@ export default function Navbar() {
       </div>
       {mobile && <nav id="mobile-navigation" aria-label="Mobile navigation" className="mobile-navigation border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
         {[...main.map(x => [x.href,x.label]), ...extra].map(([href,label]) => <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined}
-          className={`block rounded-xl px-3 py-2.5 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-700"}`}>{label}</Link>)}
+          className={`block rounded-xl px-3 py-2.5 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-700"}`}>{t(label)}</Link>)}
       </nav>}
     </header>
   );

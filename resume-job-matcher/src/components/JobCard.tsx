@@ -72,6 +72,7 @@ export default function JobCard({ job, matchScore, matchedSkills, missingSkills,
 }) {
   const [saved, setSaved] = useState(!!job.isSaved);
   const [loading, setLoading] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [tracked, setTracked] = useState(false);
   const [compareNotice, setCompareNotice] = useState("");
@@ -79,16 +80,18 @@ export default function JobCard({ job, matchScore, matchedSkills, missingSkills,
   async function toggleSave(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    setLoading(true);
+    setLoading(true); setSaveError("");
     try {
       const res = await fetch("/api/saved", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId: job.id }) });
       const data = await res.json();
+      if (!res.ok) throw Error(data.error || "Could not save this job.");
       setSaved(data.saved);
-    } finally { setLoading(false); }
+    } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not save this job."); } finally { setLoading(false); }
   }
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/5">
+      {saveError && <p role="alert" className="mb-2 text-sm text-rose-700">{saveError}</p>}
       {job.isFeatured && <span className="absolute right-0 top-0 rounded-bl-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Featured</span>}
       <div className="flex items-start gap-4">
         <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white font-extrabold text-lg shadow" style={{ background: job.logoColor }}>

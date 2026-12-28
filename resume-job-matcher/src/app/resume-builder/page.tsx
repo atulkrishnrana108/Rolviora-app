@@ -1,4 +1,5 @@
 "use client";
+import { scopedKey, DRAFT_KEY } from "@/lib/account-storage";
 import { useEffect, useRef, useState } from "react";
 import { readWorkspace, saveVersion } from "@/lib/career-workspace";
 import { useRouter } from "next/navigation";
@@ -6,7 +7,7 @@ import { Plus, Trash2, Download, Upload, FileText, Save, Printer, Sparkles, File
 import { emptyDraft, emptyEducation, emptyProject, emptyExperience, emptyCertificate, draftFromText, draftToText, readDraft, mergeDraft, type ResumeDraft } from "@/lib/resume-builder";
 import { resumeLayout, resumeContact, needsPrintFonts } from "@/lib/resume-layout";
 
-const KEY = "skillmatch-resume-draft-v1";
+const KEY = DRAFT_KEY;
 type Field = [string, string, boolean?];
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 const actionClass = "inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-indigo-400 disabled:opacity-50";
@@ -68,7 +69,7 @@ export default function ResumeBuilder() {
     queueMicrotask(() => {
     if (!active) return;
     try {
-      setSavedAvailable(!!localStorage.getItem(KEY));
+      setSavedAvailable(!!localStorage.getItem(scopedKey(KEY)));
       const id = new URLSearchParams(window.location.search).get("version");
       if (id) {
         const version = readWorkspace().versions.find(v => v.id === id);
@@ -115,12 +116,12 @@ export default function ResumeBuilder() {
     } catch { setMessage("This is not a valid Rolviora draft file."); }
   }
   function saveLocal() {
-    try { localStorage.setItem(KEY,JSON.stringify(draft)); setSavedAvailable(true); setMessage("Draft saved in this browser on this device."); }
+    try { localStorage.setItem(scopedKey(KEY),JSON.stringify(draft)); setSavedAvailable(true); setMessage("Draft saved in this browser on this device."); }
     catch { setMessage("Could not save in this browser. Use Download editable draft instead."); }
   }
   function loadLocal() {
     try {
-      const value = readDraft(JSON.parse(localStorage.getItem(KEY) || "null"));
+      const value = readDraft(JSON.parse(localStorage.getItem(scopedKey(KEY)) || "null"));
       if (!value) throw Error();
       setPending(value); setMessage("Saved draft is ready to merge or replace.");
     } catch { setMessage("No saved draft could be loaded."); }

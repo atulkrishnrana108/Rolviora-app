@@ -1,4 +1,5 @@
 
+import { scopedKey, WORKSPACE_KEY } from "./account-storage";
 import type { Job } from "@/components/JobCard";
 import type { ResumeDraft } from "./resume-builder";
 
@@ -8,21 +9,22 @@ export type Application = { job: Job; status: ApplicationStatus; deadline: strin
 export type Alert = { sector?: string; level?: string; id: string; query: string; country: string; city: string; types: string[]; workplace: string; seen: string[]; lastChecked: string; newJobs: Job[]; error?: string };
 export type Version = { id: string; name: string; draft: ResumeDraft; created: string };
 export type Portfolio = { name: string; headline: string; bio: string; projects: string; certificates: string; links: string };
-export type Workspace = { practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; comparisonJobs?: Job[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
-const KEY = "skillmatch-career-workspace-v1";
+export type Offer = { id:string; company:string; role:string; currency:string; salary:number; bonus:number; workplace:string; benefits:string };
+export type Workspace = { quizResults?: { topic:string; score:number; total:number; date:string }[]; completedChallenges?: string[]; offers?: Offer[]; practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; comparisonJobs?: Job[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
+const KEY = WORKSPACE_KEY;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 export const emptyWorkspace = (): Workspace => ({applications:[],alerts:[],versions:[],portfolio:{name:"",headline:"",bio:"",projects:"",certificates:"",links:""}});
 export function readWorkspace(): Workspace {
   if (typeof window === "undefined") return emptyWorkspace();
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || "null");
+    const v = JSON.parse(localStorage.getItem(scopedKey(KEY)) || "null");
     if (!v || !Array.isArray(v.applications) || !Array.isArray(v.alerts) || !Array.isArray(v.versions)) return emptyWorkspace();
     return {...emptyWorkspace(),...v};
   } catch { return emptyWorkspace(); }
 }
 export function updateWorkspace(fn: (w: Workspace) => Workspace) {
   const next = fn(readWorkspace());
-  localStorage.setItem(KEY,JSON.stringify(next));
+  localStorage.setItem(scopedKey(KEY),JSON.stringify(next));
   window.dispatchEvent(new Event("skillmatch-workspace"));
   return next;
 }

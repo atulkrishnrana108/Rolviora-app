@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import AccountBoundary from "@/components/AccountBoundary";
 import Navbar from "@/components/Navbar";
 import CareerReminders from "@/components/CareerReminders";
 import ChatLauncher from "@/components/ChatLauncher";
@@ -19,8 +20,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('skillmatch-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}` }} />
         <script dangerouslySetInnerHTML={{ __html: accentBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('rolviora-active-account'))document.documentElement.dataset.accountPending='1';var l=localStorage.getItem('rolviora-language');if(l==='hi')document.documentElement.lang='hi'}catch(e){}" }} />
       </head>
       <body className="text-slate-900 antialiased">
+        <AccountBoundary>
         <Navbar />
         <CareerReminders />
         {children}
@@ -59,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">© 2026 Rolviora — Built for job seekers everywhere.</div>
         </footer>
         <ChatLauncher />
+        </AccountBoundary>
       </body>
     </html>
   );

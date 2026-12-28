@@ -291,6 +291,8 @@ body { background: #f5f6fb; color: #17213a; }
 .cube-left { transform: rotateY(-90deg) translateZ(.9rem); }
 .cube-top { transform: rotateX(90deg) translateZ(.9rem); }
 .cube-bottom { transform: rotateX(-90deg) translateZ(.9rem); }
+html[data-account-pending] .account-content { visibility: hidden; }
+html[data-account-pending] body::before { content: "Checking account…"; position: fixed; top: 1rem; left: 1rem; }
 @keyframes cube-turn { from { transform: rotateX(-20deg) rotateY(25deg); } to { transform: rotateX(340deg) rotateY(385deg); } }
 @keyframes sculpture-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {

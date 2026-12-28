@@ -51,7 +51,7 @@ export function ReportReviews({ id }: { id: string }) {
   return (
     <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-extrabold">Report reviews</h2>
-      <p className="mt-1 text-sm text-slate-500">Readers of this report can leave a rating and feedback. Sharing the link gives access to the report and its reviews. A localhost link only works on this computer.</p>
+      <p className="mt-1 text-sm text-slate-500">These reviews are private to the account or browser session that owns the report. A copied link opens only for the owner.</p>
       <button type="button" onClick={share} className="mt-3 rounded-full border border-indigo-200 px-4 py-2 text-sm font-bold text-indigo-700">Copy report link</button>
       {shareUrl && <input readOnly aria-label="Report link" value={shareUrl} onFocus={e => e.target.select()} className="mt-2 block w-full rounded-lg border p-2 text-sm" />}
       <form onSubmit={submit} className="mt-5 space-y-3">

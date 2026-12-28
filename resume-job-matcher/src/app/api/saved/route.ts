@@ -1,30 +1,30 @@
 import { db, dbReady } from "@/db";
-import { savedJobs, jobs } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { jobs } from "@/db/schema";
+import { privateSaved } from "@/db/account-schema";
+import { and, eq, desc } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import { identity, ensureIdentity, sameOrigin, validId } from "@/lib/account-server";
 
 export const dynamic = "force-dynamic";
-
 export async function GET() {
   await dbReady;
-  const saved = await db.select().from(savedJobs).orderBy(desc(savedJobs.createdAt));
-  const result = [];
-  for (const s of saved) {
-    const [job] = await db.select().from(jobs).where(eq(jobs.id, s.jobId)).limit(1);
-    if (job) result.push({ ...job, savedAt: s.createdAt, isSaved: true });
-  }
-  return NextResponse.json({ jobs: result });
+  const user = await identity();
+  if (!user) return NextResponse.json({ jobs: [] });
+  const rows = await db.select({ job: jobs, savedAt: privateSaved.createdAt }).from(privateSaved)
+    .innerJoin(jobs, eq(privateSaved.jobId, jobs.id)).where(eq(privateSaved.accountId, user.id)).orderBy(desc(privateSaved.createdAt));
+  return NextResponse.json({ jobs: rows.map(r => ({ ...r.job, savedAt: r.savedAt, isSaved: true })) });
 }
-
 export async function POST(req: NextRequest) {
-  await dbReady;
-  const { jobId } = await req.json();
-  if (!jobId) return NextResponse.json({ error: "jobId required" }, { status: 400 });
-  const existing = await db.select().from(savedJobs).where(eq(savedJobs.jobId, jobId)).limit(1);
-  if (existing.length > 0) {
-    await db.delete(savedJobs).where(eq(savedJobs.jobId, jobId));
-    return NextResponse.json({ saved: false });
-  }
-  await db.insert(savedJobs).values({ jobId });
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const body = await req.json().catch(() => ({}));
+  if (!validId(body.jobId)) return NextResponse.json({ error: "Valid jobId required" }, { status: 400 });
+  const user = await ensureIdentity();
+  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, body.jobId)).limit(1);
+  if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });
+  const where = and(eq(privateSaved.accountId, user.id), eq(privateSaved.jobId, job.id));
+  const [existing] = await db.select().from(privateSaved).where(where).limit(1);
+  if (existing) { await db.delete(privateSaved).where(where); return NextResponse.json({ saved: false }); }
+  await db.insert(privateSaved).values({ accountId: user.id, jobId: job.id }).onConflictDoNothing();
   return NextResponse.json({ saved: true });
 }
+

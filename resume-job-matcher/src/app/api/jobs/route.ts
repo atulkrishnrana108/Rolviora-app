@@ -1,5 +1,6 @@
 import { db, dbReady } from "@/db";
-import { jobs, savedJobs } from "@/db/schema";
+import { jobs } from "@/db/schema";
+import { savedIds } from "@/lib/account-server";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { SEED_JOBS } from "@/lib/seed-data";
@@ -66,8 +67,7 @@ export async function GET(req: NextRequest) {
   const where = conditions.length ? and(...conditions) : undefined;
   const rows = await db.select().from(jobs).where(where).orderBy(desc(jobs.isFeatured), jobs.postedDaysAgo).limit(100);
 
-  const saved = await db.select({ jobId: savedJobs.jobId }).from(savedJobs);
-  const savedSet = new Set(saved.map(s => s.jobId));
+  const savedSet = await savedIds();
 
   return NextResponse.json({
     jobs: rows.map(r => ({ ...r, isSaved: savedSet.has(r.id) })),

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/language";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,7 @@ export default function AnalyzePage() {
 }
 
 function AnalyzeInner() {
+  const { t } = useLanguage();
   const router = useRouter();
   const search = useSearchParams();
   const [step, setStep] = useState(0);
@@ -81,17 +83,17 @@ function AnalyzeInner() {
   return (
     <main className="flow-shell mx-auto px-4 py-8 sm:px-6 sm:py-12">
       <Link href="/" className="text-sm font-bold text-slate-600 hover:text-indigo-700">← Home</Link>
-      <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Analyze your resume</h1>
-      <p className="mt-2 text-slate-600">Three short steps to compare your resume with relevant opportunities.</p>
+      <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">{t("Analyze your resume")}</h1>
+      <p className="mt-2 text-slate-600">{t("Three short steps to compare your resume with relevant opportunities.")}</p>
       <ol className="flow-steps mt-6 grid grid-cols-3" aria-label="Analysis steps">
         {["Resume", "Preferences", "Review"].map((label, i) => (
           <li key={label} aria-current={step === i ? "step" : undefined} className={`rounded-xl border px-3 py-3 text-sm font-bold ${step === i ? "border-indigo-300 bg-indigo-50 text-indigo-800" : i < step ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-500"}`}>
-            <span className="step-number" aria-hidden="true">{i + 1}</span><span>{label}</span>
+            <span className="step-number" aria-hidden="true">{i + 1}</span><span>{t(label)}</span>
           </li>
         ))}
       </ol>
       <section className="flow-panel mt-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-8">
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold text-slate-900 outline-none">{["Add your resume", "Choose your preferences", "Review and analyze"][step]}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-extrabold text-slate-900 outline-none">{t(["Add your resume", "Choose your preferences", "Review and analyze"][step])}</h2>
         {step === 0 && <div className="mt-4 space-y-4">
           <p className="text-sm text-slate-600">Upload a PDF, DOCX or text file. You can also paste your resume below.</p>
           <div onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
@@ -100,9 +102,9 @@ function AnalyzeInner() {
             <UploadCloud className="mx-auto h-8 w-8 text-indigo-600" />
             <p className="mt-2 break-words font-bold">{file ? file.name : "Drop your resume here"}</p>
             <input ref={fileInput} type="file" accept=".pdf,.docx,.txt,.md" className="sr-only" tabIndex={-1} onChange={e => selectFile(e.target.files?.[0])} />
-            <button type="button" onClick={() => fileInput.current?.click()} className="mt-3 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">{file ? "Change file" : "Choose a file"}</button>
+            <button type="button" onClick={() => fileInput.current?.click()} className="mt-3 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">{file ? "Change file" : t("Choose a file")}</button>
           </div>
-          <button type="button" aria-expanded={paste} onClick={() => setPaste(!paste)} className="flex items-center gap-2 text-sm font-bold text-indigo-700"><FileText className="h-4 w-4" /> {paste ? "Hide text entry" : "Paste resume text instead"}</button>
+          <button type="button" aria-expanded={paste} onClick={() => setPaste(!paste)} className="flex items-center gap-2 text-sm font-bold text-indigo-700"><FileText className="h-4 w-4" /> {paste ? "Hide text entry" : t("Paste resume text instead")}</button>
           {paste && <label className="block text-sm font-bold">Resume text
             <textarea value={text} onChange={e => { setText(e.target.value); setFile(null); }} placeholder="Add your skills, experience, education and projects" className="mt-2 min-h-44 w-full rounded-xl border border-slate-300 p-3 font-normal" />
           </label>}
@@ -110,27 +112,27 @@ function AnalyzeInner() {
         </div>}
         {step === 1 && <div className="mt-4 space-y-4">
           <p className="text-sm text-slate-600">All preferences are optional. Choose only what matters to you.</p>
-          <label className="block text-sm font-bold">Desired role or field
+          <label className="block text-sm font-bold">{t("Desired role or field")}
             <input value={role} onChange={e => setRole(e.target.value)} maxLength={80} placeholder="e.g. Data Analyst" className="mt-2 w-full rounded-xl border border-slate-300 p-3 font-normal" />
             <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to use the role detected from your resume.</span>
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-bold">Country
+            <label className="text-sm font-bold">{t("Country")}
               <select value={country} onChange={e => { setCountry(e.target.value); setCity("All"); }} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal">
                 <option value="All">All countries</option>{COUNTRIES.filter(c => c !== "Remote").map(c => <option key={c}>{c}</option>)}
               </select>
             </label>
-            <label className="text-sm font-bold">City
+            <label className="text-sm font-bold">{t("City")}
               <input value={city === "All" ? "" : city} onChange={e => setCity(e.target.value || "All")} list="city-options" placeholder="Any city" className="mt-2 w-full rounded-xl border border-slate-300 p-3 font-normal" />
               <datalist id="city-options">{cities.filter(c => c !== "All").map(c => <option key={c} value={c} />)}</datalist>
             </label>
           </div>
-          <label className="block text-sm font-bold">Opportunity type
+          <label className="block text-sm font-bold">{t("Opportunity type")}
             <select value={type} onChange={e => setType(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal">
               <option value="All">Any type</option>{JOB_TYPES.map(t => <option key={t}>{t}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-bold">Workplace
+          <label className="block text-sm font-bold">{t("Workplace")}
             <select value={workplace} onChange={e => setWorkplace(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal">
               <option value="All">Anywhere</option>{WORKPLACES.map(w => <option key={w}>{w}</option>)}
             </select>
@@ -145,9 +147,9 @@ function AnalyzeInner() {
         </div>}
         {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
         <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5">
-          {step > 0 ? <button type="button" onClick={back} disabled={loading} className="flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-bold"><ArrowLeft className="h-4 w-4" /> Back</button> : <span />}
-          {step < 2 ? <button type="button" onClick={next} className="flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">Continue <ArrowRight className="h-4 w-4" /></button> :
-            <button type="button" onClick={analyze} disabled={loading} className="flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {loading ? "Analyzing…" : "Analyze and find matches"}</button>}
+          {step > 0 ? <button type="button" onClick={back} disabled={loading} className="flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-bold"><ArrowLeft className="h-4 w-4" /> {t("Back")}</button> : <span />}
+          {step < 2 ? <button type="button" onClick={next} className="flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">{t("Next")} <ArrowRight className="h-4 w-4" /></button> :
+            <button type="button" onClick={analyze} disabled={loading} className="flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {loading ? "Analyzing…" : t("Analyze and find matches")}</button>}
         </div>
       </section>
       {step === 0 && <p className="mt-4 text-sm text-slate-600">Need a resume first? <Link href="/resume-builder" className="font-bold text-indigo-700 underline">Open resume builder</Link></p>}
