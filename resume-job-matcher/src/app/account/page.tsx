@@ -4,6 +4,8 @@ import Link from "next/link";
 import { DRAFT_KEY, WORKSPACE_KEY, readStored, writeStored, setScope } from "@/lib/account-storage";
 import { useLanguage } from "@/lib/language";
 import type { Channel } from "@/lib/otp-provider";
+import CountryPhoneInput from "@/components/CountryPhoneInput";
+import { phoneFromInput, type CountryCode } from "@/lib/phone-input";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5";
 const primary = "rounded-full bg-indigo-700 px-5 py-2.5 font-bold text-white disabled:opacity-50";
@@ -16,6 +18,8 @@ export default function AccountPage() {
   const [configured,setConfigured] = useState(false);
   const [channel,setChannel] = useState<Channel>("email");
   const [identifier,setIdentifier] = useState("");
+  const [country,setCountry] = useState<CountryCode>("IN");
+  const [phoneNumber,setPhoneNumber] = useState("");
   const [token,setToken] = useState("");
   const [sent,setSent] = useState(false);
   const [legacy,setLegacy] = useState(false);
@@ -32,6 +36,7 @@ export default function AccountPage() {
   function reset() { setSent(false); setToken(""); setMessage(""); setPassword(""); }
   function changeChannel(next: Channel) {
     setChannel(next); reset();
+    setPhoneNumber("");
     setIdentifier(linking && !user?.verified && next === "email" ? user?.email || "" : "");
   }
   function finish(id: string, upgradedGuest = false) {
@@ -45,12 +50,14 @@ export default function AccountPage() {
     window.location.assign("/account");
   }
   async function otp(action: "send"|"verify") {
+    const target = channel === "phone" && action === "send" ? phoneFromInput(phoneNumber, country) : identifier;
+    if (!target) { setMessage("Enter a valid phone number for the selected country."); return; }
     setBusy(true); setMessage("");
     try {
       const r = await fetch("/api/account/otp", { method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ action, channel, identifier, token, link:linking }) });
+        body:JSON.stringify({ action, channel, identifier:target, token, link:linking }) });
       const d = await r.json(); if (!r.ok) throw Error(d.error || "Verification failed.");
-      if (action === "send") { setSent(true); setMessage("Code sent. Check your " + (channel === "email" ? "email." : "messages.")); }
+      if (action === "send") { setIdentifier(target); setSent(true); setMessage("Code sent. Check your " + (channel === "email" ? "email." : "messages.")); }
       else finish(d.user.id, d.upgradedGuest === true);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Please try again."); } finally { setBusy(false); }
   }
@@ -65,7 +72,7 @@ export default function AccountPage() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Please try again."); } finally { setBusy(false); }
   }
   function beginLink() {
-    setLinking(true); setLegacy(false); setChannel("email"); setIdentifier(user?.email || ""); reset();
+    setLinking(true); setLegacy(false); setChannel("email"); setIdentifier(user?.email || ""); setPhoneNumber(""); reset();
   }
   async function sync(action: "upload"|"load") {
     setBusy(true); setMessage("");
@@ -118,10 +125,10 @@ export default function AccountPage() {
           {(["email","phone"] as const).map(c => <button type="button" key={c} aria-pressed={channel === c} disabled={sent}
             className={channel === c ? primary : secondary} onClick={() => changeChannel(c)}>{c === "email" ? "Email" : "Phone"}</button>)}
         </div>}
-        <label className="block font-bold">{channel === "email" ? "Email address" : "Phone with country code"}
-          <input className={field+" mt-1 font-normal"} type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"}
-            placeholder={channel === "email" ? "you@example.com" : "+919876543210"} required value={identifier}
+        {channel === "email" ? <label className="block font-bold">Email address
+          <input className={field+" mt-1 font-normal"} type="email" autoComplete="email" placeholder="you@example.com" required value={identifier}
             readOnly={sent || (linking && !user?.verified)} onChange={e => setIdentifier(e.target.value)}/></label>
+          : <CountryPhoneInput country={country} number={phoneNumber} onCountryChange={setCountry} onNumberChange={setPhoneNumber} disabled={sent}/>}
         {sent && <label className="block font-bold">Verification code<input className={field+" mt-1 font-normal"} inputMode="numeric"
           autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10} required value={token} onChange={e => setToken(e.target.value.replace(/\D/g,""))}/></label>}
         <button disabled={busy || !configured} className={primary}>{sent ? "Verify and continue" : "Send code"}</button>
