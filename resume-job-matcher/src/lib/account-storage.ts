@@ -1,9 +1,12 @@
 export const WORKSPACE_KEY = "skillmatch-career-workspace-v1";
 export const DRAFT_KEY = "skillmatch-resume-draft-v1";
 const SCOPE_KEY = "rolviora-active-account";
+export function hasAccountScope() {
+  try { return typeof window !== "undefined" && !!localStorage.getItem(SCOPE_KEY); } catch { return false; }
+}
 export function scopedKey(key: string) {
   if (typeof window === "undefined") return key;
-  try { const id = localStorage.getItem(SCOPE_KEY); return id ? key + ":" + id : key; } catch { return key; }
+  try { const id = localStorage.getItem(SCOPE_KEY); return key + ":" + (id || "unavailable"); } catch { return key + ":unavailable"; }
 }
 export function setScope(id: string | null) {
   const previous = localStorage.getItem(SCOPE_KEY);

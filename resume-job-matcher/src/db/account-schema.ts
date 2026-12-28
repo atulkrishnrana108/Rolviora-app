@@ -1,10 +1,15 @@
-import { pgTable, uuid, text, timestamp, integer, jsonb, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, integer, jsonb, primaryKey, boolean } from "drizzle-orm/pg-core";
 import { analyses, jobs } from "./schema";
 
 export const accounts = pgTable("rolviora_accounts", {
-  id: uuid("id").primaryKey(), email: text("email").unique(), passwordHash: text("password_hash"),
+  id: uuid("id").primaryKey(), email: text("email").unique(), phone: text("phone").unique(),
+  verified: boolean("verified").default(false).notNull(), passwordHash: text("password_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+export const authLinks = pgTable("rolviora_auth_links", {
+  issuer: text("issuer").notNull(), subject: text("subject").notNull(),
+  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+}, t => [primaryKey({ columns: [t.issuer, t.subject] })]);
 export const sessions = pgTable("rolviora_sessions", {
   tokenHash: text("token_hash").primaryKey(),
   accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),

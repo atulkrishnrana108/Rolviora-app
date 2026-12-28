@@ -1,4 +1,4 @@
-import { ensureIdentity, sameOrigin } from "@/lib/account-server";
+import { identity, sameOrigin } from "@/lib/account-server";
 import { owners } from "@/db/account-schema";
 import { db, dbReady } from "@/db";
 import { analyses, jobs, jobMatches } from "@/db/schema";
@@ -29,6 +29,8 @@ async function ensureJobs() {
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const user = await identity();
+  if (!user?.verified) return NextResponse.json({ error: "Sign in and verify your account first." }, { status: 401 });
   await dbReady;
   if (process.env.JOB_FEED_MODE === "sample") await ensureJobs();
   let targetRole: string | null = null;
@@ -114,7 +116,6 @@ export async function POST(req: NextRequest) {
     jobSearchMessage = result.message;
   }
 
-  const user = await ensureIdentity();
   const [analysis] = await db.insert(analyses).values({
     rawText: text.slice(0, 20000),
     fileName,

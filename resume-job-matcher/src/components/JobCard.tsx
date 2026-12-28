@@ -2,6 +2,8 @@
 import { MapPin, Clock, Bookmark, BookmarkCheck, Building2, Users, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { hasAccountScope } from "@/lib/account-storage";
 import { ChevronDown, ChevronUp, ClipboardList, TriangleAlert } from "lucide-react";
 import { listingWarnings, selectCareerJob, trackJob } from "@/lib/career-workspace";
 import { addComparisonJob } from "@/lib/career-tools";
@@ -76,10 +78,17 @@ export default function JobCard({ job, matchScore, matchedSkills, missingSkills,
   const [expanded, setExpanded] = useState(false);
   const [tracked, setTracked] = useState(false);
   const [compareNotice, setCompareNotice] = useState("");
+  const router = useRouter();
+  function requireAccount() {
+    if (hasAccountScope()) return true;
+    router.push("/account");
+    return false;
+  }
 
   async function toggleSave(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    if (!requireAccount()) return;
     setLoading(true); setSaveError("");
     try {
       const res = await fetch("/api/saved", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId: job.id }) });
@@ -172,17 +181,18 @@ export default function JobCard({ job, matchScore, matchedSkills, missingSkills,
         <p className="text-xs text-slate-600">Check the employer and terms on the original posting before sharing documents or paying. These checks cannot verify whether a listing is genuine.</p>
         {listingWarnings(job.description).map(w => <p key={w} className="flex gap-2 rounded-lg bg-amber-50 p-2 text-amber-900"><TriangleAlert size={16} className="shrink-0"/>{w}</p>)}
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => { trackJob(job); setTracked(true); }} className="flex items-center gap-1 font-bold text-indigo-700"><ClipboardList size={16}/>{tracked ? "Added to tracker" : "Track application"}</button>
+          <button type="button" onClick={() => { if (!requireAccount()) return; trackJob(job); setTracked(true); }} className="flex items-center gap-1 font-bold text-indigo-700"><ClipboardList size={16}/>{tracked ? "Added to tracker" : "Track application"}</button>
           <button type="button" className="font-bold text-indigo-700" onClick={() => {
+            if (!requireAccount()) return;
             try {
               const result = addComparisonJob(job);
               setCompareNotice(result === "full" ? "Comparison is full. Remove a job first." : result === "exists" ? "Already in comparison." : "Added to comparison.");
             } catch { setCompareNotice("Could not save to browser storage."); }
           }}>Add to comparison</button>
           <Link href="/career?tool=compare" className="font-bold text-indigo-700">Open comparison →</Link>
-          <Link href="/career?tool=tailor" onClick={() => selectCareerJob(job)} className="font-bold text-indigo-700">Tailor resume →</Link>
-          <Link href="/career?tool=scam" onClick={() => selectCareerJob(job)} className="font-bold text-indigo-700">Check warning signs →</Link>
-          <Link href="/career" onClick={() => selectCareerJob(job)} className="font-bold text-indigo-700">Career tools for this role →</Link>
+          <Link href="/career?tool=tailor" onClick={e => { if (!requireAccount()) { e.preventDefault(); return; } selectCareerJob(job); }} className="font-bold text-indigo-700">Tailor resume →</Link>
+          <Link href="/career?tool=scam" onClick={e => { if (!requireAccount()) { e.preventDefault(); return; } selectCareerJob(job); }} className="font-bold text-indigo-700">Check warning signs →</Link>
+          <Link href="/career" onClick={e => { if (!requireAccount()) { e.preventDefault(); return; } selectCareerJob(job); }} className="font-bold text-indigo-700">Career tools for this role →</Link>
         </div>
         {compareNotice && <p role="status" className="text-xs">{compareNotice}</p>}
       </div>}

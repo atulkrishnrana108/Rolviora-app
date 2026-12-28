@@ -1,5 +1,5 @@
 
-import { scopedKey, WORKSPACE_KEY } from "./account-storage";
+import { scopedKey, WORKSPACE_KEY, hasAccountScope } from "./account-storage";
 import type { Job } from "@/components/JobCard";
 import type { ResumeDraft } from "./resume-builder";
 
@@ -15,7 +15,7 @@ const KEY = WORKSPACE_KEY;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 export const emptyWorkspace = (): Workspace => ({applications:[],alerts:[],versions:[],portfolio:{name:"",headline:"",bio:"",projects:"",certificates:"",links:""}});
 export function readWorkspace(): Workspace {
-  if (typeof window === "undefined") return emptyWorkspace();
+  if (!hasAccountScope()) return emptyWorkspace();
   try {
     const v = JSON.parse(localStorage.getItem(scopedKey(KEY)) || "null");
     if (!v || !Array.isArray(v.applications) || !Array.isArray(v.alerts) || !Array.isArray(v.versions)) return emptyWorkspace();
@@ -23,6 +23,7 @@ export function readWorkspace(): Workspace {
   } catch { return emptyWorkspace(); }
 }
 export function updateWorkspace(fn: (w: Workspace) => Workspace) {
+  if (!hasAccountScope()) throw Error("Sign in to save your career data.");
   const next = fn(readWorkspace());
   localStorage.setItem(scopedKey(KEY),JSON.stringify(next));
   window.dispatchEvent(new Event("skillmatch-workspace"));

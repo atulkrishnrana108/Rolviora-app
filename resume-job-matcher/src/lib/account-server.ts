@@ -17,12 +17,16 @@ const ddl = [
   "CREATE INDEX IF NOT EXISTS rolviora_owner_account_idx ON rolviora_analysis_owners(account_id)",
   "CREATE TABLE IF NOT EXISTS rolviora_saved_jobs (account_id uuid NOT NULL REFERENCES rolviora_accounts(id) ON DELETE CASCADE, job_id uuid NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(account_id,job_id))",
   "CREATE TABLE IF NOT EXISTS rolviora_workspaces (account_id uuid PRIMARY KEY REFERENCES rolviora_accounts(id) ON DELETE CASCADE, payload jsonb NOT NULL, revision integer NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())",
-  "CREATE TABLE IF NOT EXISTS rolviora_auth_limits (key text PRIMARY KEY, count integer NOT NULL, window_start timestamptz NOT NULL)"
+  "CREATE TABLE IF NOT EXISTS rolviora_auth_limits (key text PRIMARY KEY, count integer NOT NULL, window_start timestamptz NOT NULL)",
+  "ALTER TABLE rolviora_accounts ADD COLUMN IF NOT EXISTS phone text",
+  "ALTER TABLE rolviora_accounts ADD COLUMN IF NOT EXISTS verified boolean NOT NULL DEFAULT false",
+  "CREATE UNIQUE INDEX IF NOT EXISTS rolviora_accounts_phone_unique ON rolviora_accounts(phone)",
+  "CREATE TABLE IF NOT EXISTS rolviora_auth_links (issuer text NOT NULL, subject text NOT NULL, account_id uuid NOT NULL REFERENCES rolviora_accounts(id) ON DELETE CASCADE, PRIMARY KEY(issuer, subject))"
 ];
 export function accountSchemaReady() {
   if (!ready) ready = (async () => {
     await dbReady;
-    const check = await db.execute(sql.raw("SELECT to_regclass('rolviora_accounts') IS NOT NULL AND to_regclass('rolviora_sessions') IS NOT NULL AND to_regclass('rolviora_analysis_owners') IS NOT NULL AND to_regclass('rolviora_saved_jobs') IS NOT NULL AND to_regclass('rolviora_workspaces') IS NOT NULL AND to_regclass('rolviora_auth_limits') IS NOT NULL AS ready"));
+    const check = await db.execute(sql.raw("SELECT to_regclass('rolviora_accounts') IS NOT NULL AND to_regclass('rolviora_sessions') IS NOT NULL AND to_regclass('rolviora_analysis_owners') IS NOT NULL AND to_regclass('rolviora_saved_jobs') IS NOT NULL AND to_regclass('rolviora_workspaces') IS NOT NULL AND to_regclass('rolviora_auth_limits') IS NOT NULL AND to_regclass('rolviora_auth_links') IS NOT NULL AS ready"));
     if (check.rows[0]?.ready === true) return;
     if (process.env.USE_LOCAL_DB === "1") {
       for (const statement of ddl) await db.execute(sql.raw(statement));
@@ -37,7 +41,7 @@ export function accountSchemaReady() {
 }
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 export const validId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-export function sameOrigin(req: NextRequest) {
+export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return false;
   try { return new URL(origin).host === req.headers.get("host"); } catch { return false; }
@@ -46,10 +50,12 @@ export async function identity() {
   const token = (await cookies()).get(cookieName)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   await accountSchemaReady();
-  const [row] = await db.select({ id: accounts.id, email: accounts.email }).from(sessions)
+  const [row] = await db.select({ id: accounts.id, email: accounts.email, phone: accounts.phone, verified: accounts.verified, expiresAt: sessions.expiresAt }).from(sessions)
     .innerJoin(accounts, eq(sessions.accountId, accounts.id))
     .where(and(eq(sessions.tokenHash, digest(token)), gt(sessions.expiresAt, new Date()))).limit(1);
-  return row || null;
+  if (!row) return null;
+  const { expiresAt, ...user } = row;
+  return { ...user, recent: expiresAt.getTime() - Date.now() > (lifetime - 600) * 1000 };
 }
 export async function startSession(id: string) {
   const jar = await cookies();
@@ -72,7 +78,7 @@ export async function ensureIdentity() {
   const id = randomUUID();
   await db.insert(accounts).values({ id });
   await startSession(id);
-  return { id, email: null };
+  return { id, email: null, phone: null, verified: false, recent: true };
 }
 export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -103,7 +109,7 @@ export async function allowAuthAttempt(req: NextRequest) {
 export async function ownsAnalysis(id: unknown) {
   if (!validId(id)) return false;
   const user = await identity();
-  if (!user) return false;
+  if (!user?.verified) return false;
   const [row] = await db.select({ id: owners.analysisId }).from(owners)
     .where(and(eq(owners.analysisId, id), eq(owners.accountId, user.id))).limit(1);
   return !!row;

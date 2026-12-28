@@ -8,6 +8,7 @@ import { Moon, Sun } from "lucide-react";
 import LanguagePicker from "@/components/LanguagePicker";
 import { useLanguage } from "@/lib/language";
 import ColorPicker from "@/components/ColorPicker";
+import SignInLink from "@/components/SignInLink";
 
 const main = [
   { href: "/", label: "Home" },
@@ -44,7 +45,8 @@ export default function Navbar() {
             </div>
           </details>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <SignInLink />
           <LanguagePicker />
           <ColorPicker />
           <ThemeToggle />

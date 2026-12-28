@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { identity, sameOrigin } from "@/lib/account-server";
 export const runtime = "nodejs";
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  if (!(await identity())?.verified) return NextResponse.json({ error: "Sign in and verify your account first." }, { status: 401 });
   try {
     const form = await req.formData(), file = form.get("file");
     if (!(file instanceof File)) return NextResponse.json({ error: "Choose a PDF, DOCX or TXT file." }, { status: 400 });

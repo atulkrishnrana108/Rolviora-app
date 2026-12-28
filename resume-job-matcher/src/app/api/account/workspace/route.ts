@@ -8,14 +8,14 @@ export const dynamic = "force-dynamic";
 const reply = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 export async function GET() {
   const user = await identity();
-  if (!user?.email) return reply({ error: "Sign in first." }, 401);
+  if (!user?.verified) return reply({ error: "Verify your account first." }, 401);
   const [row] = await db.select().from(workspaces).where(eq(workspaces.accountId, user.id)).limit(1);
   return reply({ payload: row?.payload || null, revision: row?.revision || 0 });
 }
 export async function PUT(req: NextRequest) {
   if (!sameOrigin(req)) return reply({ error: "Invalid request origin." }, 403);
   const user = await identity();
-  if (!user?.email) return reply({ error: "Sign in first." }, 401);
+  if (!user?.verified) return reply({ error: "Verify your account first." }, 401);
   const raw = await req.text();
   if (raw.length > 1000000) return reply({ error: "Workspace is too large." }, 413);
   let body: { payload?: Record<string, unknown>; expectedRevision?: number };
