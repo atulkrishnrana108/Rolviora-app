@@ -10,7 +10,7 @@ export async function GET() {
   const user = await identity();
   if (!user?.verified) return reply({ error: "Verify your account first." }, 401);
   const [row] = await db.select().from(workspaces).where(eq(workspaces.accountId, user.id)).limit(1);
-  return reply({ payload: row?.payload || null, revision: row?.revision || 0 });
+  return reply({ accountId: user.id, payload: row?.payload || null, revision: row?.revision || 0 });
 }
 export async function PUT(req: NextRequest) {
   if (!sameOrigin(req)) return reply({ error: "Invalid request origin." }, 403);
@@ -18,8 +18,9 @@ export async function PUT(req: NextRequest) {
   if (!user?.verified) return reply({ error: "Verify your account first." }, 401);
   const raw = await req.text();
   if (raw.length > 1000000) return reply({ error: "Workspace is too large." }, 413);
-  let body: { payload?: Record<string, unknown>; expectedRevision?: number };
+  let body: { payload?: Record<string, unknown>; expectedRevision?: number; expectedAccountId?: string };
   try { body = JSON.parse(raw); } catch { return reply({ error: "Invalid JSON." }, 400); }
+  if (body?.expectedAccountId !== user.id) return reply({ error: "Account changed. Reload before syncing." }, 409);
   const payload = body?.payload;
   const workspace = payload?.workspace as Record<string, unknown> | null;
   if (!payload || typeof payload !== "object" || Array.isArray(payload) ||

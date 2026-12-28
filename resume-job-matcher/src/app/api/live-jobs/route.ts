@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { savedIds } from "@/lib/account-server";
+import { identity, savedIds } from "@/lib/account-server";
 import { searchLiveJobs } from "@/lib/live-jobs";
 export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
+  if (!(await identity())?.verified) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const p = req.nextUrl.searchParams;
   const result = await searchLiveJobs({ query: p.get("q"), country: p.get("country"), city: p.get("city"), type: p.get("type"), workplace: p.get("workplace") });
   const saved = await savedIds();

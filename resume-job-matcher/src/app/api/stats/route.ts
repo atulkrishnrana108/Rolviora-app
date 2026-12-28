@@ -2,8 +2,10 @@ import { db, dbReady } from "@/db";
 import { jobs, analyses } from "@/db/schema";
 import { sql, isNotNull, or, isNull, gt, and, desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { identity } from "@/lib/account-server";
 export const dynamic = "force-dynamic";
 export async function GET() {
+  if (!(await identity())?.verified) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   await dbReady;
   const live = and(isNotNull(jobs.externalId), or(isNull(jobs.expiresAt), gt(jobs.expiresAt, new Date())));
   const jobCount = await db.select({ c: sql<number>`count(*)::int` }).from(jobs).where(live);

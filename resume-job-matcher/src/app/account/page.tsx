@@ -6,6 +6,8 @@ import { useLanguage } from "@/lib/language";
 import type { Channel } from "@/lib/otp-provider";
 import CountryPhoneInput from "@/components/CountryPhoneInput";
 import { phoneFromInput, type CountryCode } from "@/lib/phone-input";
+import { flushPrivateSync } from "@/lib/private-sync-client";
+import { Sparkles, ShieldCheck } from "lucide-react";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5";
 const primary = "rounded-full bg-indigo-700 px-5 py-2.5 font-bold text-white disabled:opacity-50";
@@ -39,7 +41,7 @@ export default function AccountPage() {
     setPhoneNumber("");
     setIdentifier(linking && !user?.verified && next === "email" ? user?.email || "" : "");
   }
-  function finish(id: string, upgradedGuest = false) {
+  function finish(id: string, upgradedGuest = false, stayOnAccount = false) {
     const w = upgradedGuest ? readStored(WORKSPACE_KEY, true) : null;
     const d = upgradedGuest ? readStored(DRAFT_KEY, true) : null;
     setScope(id);
@@ -47,7 +49,7 @@ export default function AccountPage() {
       writeStored(WORKSPACE_KEY, w); writeStored(DRAFT_KEY, d);
       localStorage.removeItem(WORKSPACE_KEY); localStorage.removeItem(DRAFT_KEY);
     }
-    window.location.assign("/account");
+    window.location.assign(stayOnAccount ? "/account" : "/");
   }
   async function otp(action: "send"|"verify") {
     const target = channel === "phone" && action === "send" ? phoneFromInput(phoneNumber, country) : identifier;
@@ -58,7 +60,7 @@ export default function AccountPage() {
         body:JSON.stringify({ action, channel, identifier:target, token, link:linking }) });
       const d = await r.json(); if (!r.ok) throw Error(d.error || "Verification failed.");
       if (action === "send") { setIdentifier(target); setSent(true); setMessage("Code sent. Check your " + (channel === "email" ? "email." : "messages.")); }
-      else finish(d.user.id, d.upgradedGuest === true);
+      else finish(d.user.id, d.upgradedGuest === true, linking);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Please try again."); } finally { setBusy(false); }
   }
   async function accountAction(action: "login"|"logout") {
@@ -68,49 +70,37 @@ export default function AccountPage() {
         body:JSON.stringify({ action, email:identifier, password }) });
       const d = await r.json(); if (!r.ok) throw Error(d.error || "Account request failed.");
       if (action === "logout") { setScope(null); window.location.assign("/account"); }
-      else finish(d.user.id);
+      else finish(d.user.id, false, true);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Please try again."); } finally { setBusy(false); }
   }
   function beginLink() {
     setLinking(true); setLegacy(false); setChannel("email"); setIdentifier(user?.email || ""); setPhoneNumber(""); reset();
   }
-  async function sync(action: "upload"|"load") {
-    setBusy(true); setMessage("");
-    try {
-      const r = await fetch("/api/account/workspace", { cache:"no-store" });
-      const d = await r.json(); if (!r.ok) throw Error(d.error || "Could not load account copy.");
-      if (action === "upload") {
-        if (!window.confirm("Replace the account copy with this browser's workspace and saved resume draft?")) return;
-        const payload = { workspace:readStored(WORKSPACE_KEY), resumeDraft:readStored(DRAFT_KEY) };
-        const put = await fetch("/api/account/workspace", { method:"PUT", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({ payload, expectedRevision:d.revision }) });
-        const result = await put.json(); if (!put.ok) throw Error(result.error || "Upload failed.");
-        setMessage("Account copy updated.");
-      } else {
-        if (!d.payload) throw Error("There is no account copy yet.");
-        if (!window.confirm("Replace this browser's account workspace and saved draft with the account copy?")) return;
-        writeStored(WORKSPACE_KEY,d.payload.workspace); writeStored(DRAFT_KEY,d.payload.resumeDraft);
-        setMessage("Account copy loaded."); window.dispatchEvent(new Event("skillmatch-workspace"));
-      }
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Sync failed."); } finally { setBusy(false); }
+  async function signOut() {
+    setBusy(true);
+    const synced = user?.verified ? await flushPrivateSync() : false;
+    if (!synced && !window.confirm("Your local workspace or draft may not be synced. Sign out and remove this browser's account copy anyway?")) {
+      setBusy(false); return;
+    }
+    await accountAction("logout");
   }
-  return <main className="mx-auto max-w-xl space-y-5 px-4 py-10">
+  return <main className={user?.verified ? "mx-auto max-w-xl space-y-5 px-4 py-10" :
+    "flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-100 via-slate-50 to-violet-100 px-4 py-10"}>
+    <div className={user?.verified ? "space-y-5" : "w-full max-w-md space-y-5 rounded-[2rem] border border-white bg-white/90 p-6 shadow-xl sm:p-8"}>
+    {!user?.verified && <div className="flex items-center gap-3">
+      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-700 text-white"><Sparkles size={23}/></span>
+      <span className="text-xl font-extrabold tracking-tight">Rolviora</span>
+    </div>}
     <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-700">Rolviora</p>
-      <h1 className="mt-2 text-3xl font-extrabold">{signedIn ? t("Account") : t("Sign in")}</h1>
+      <h1 className="mt-2 text-3xl font-extrabold">{signedIn ? t("Account") : "Sign in to continue"}</h1>
       <p className="mt-2 text-slate-600">Use a code sent to your email or phone to access your private account.</p></div>
     {message && <p role="status" className="rounded-xl bg-indigo-50 p-3 text-indigo-900">{message}</p>}
     {!loaded ? <p>Checking account…</p> : signedIn && !linking ? <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
       <p>Signed in as <strong>{user?.email || user?.phone}</strong></p>
       {!user?.verified && <p className="text-sm text-amber-700">Verify your existing email to upgrade this password account.</p>}
       <button className={secondary} disabled={busy} onClick={beginLink}>{user?.verified ? "Link another login method" : "Verify existing email"}</button>
-      <div className="flex flex-wrap gap-2">
-        <button disabled={busy} className={secondary} onClick={() => void sync("upload")}>{t("Upload this browser")}</button>
-        <button disabled={busy} className={secondary} onClick={() => void sync("load")}>{t("Load account copy")}</button>
-      </div>
       <Link className={secondary} href="/career">{t("Career tools")}</Link>
-      <button disabled={busy} className={secondary} onClick={() => {
-        if (window.confirm("Sign out and remove this account's local workspace and draft from this browser? Upload your copy first if needed.")) void accountAction("logout");
-      }}>{t("Sign out")}</button>
+      <button disabled={busy} className={secondary} onClick={() => void signOut()}>{t("Sign out")}</button>
     </section> : <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
       {linking && <h2 className="text-xl font-bold">{user?.verified ? "Link another login method" : "Verify existing email"}</h2>}
       {!configured && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Email and phone codes are not configured yet. Existing password accounts can still sign in.</p>}
@@ -137,7 +127,9 @@ export default function AccountPage() {
       {linking ? <button className={secondary} onClick={() => { setLinking(false); reset(); }}>Cancel</button> :
         !legacy && <button className={secondary} onClick={() => { setLegacy(true); setIdentifier(""); reset(); }}>Existing password account</button>}
     </section>}
-    <p className="text-sm text-slate-600">Your reports and saved jobs are available to the signed-in account. Workspace sync is manual. If you sign in to an existing account, guest reports are not merged.</p>
+    <p className="text-sm text-slate-600">Your reports and saved jobs belong to your account. Saved workspace changes and resume drafts sync automatically when connected. Unsaved editor changes are not synced.</p>
+    {!user?.verified && <p className="flex items-start gap-2 text-sm text-slate-600"><ShieldCheck size={18} className="shrink-0"/> Verify your email or phone to access your private workspace.</p>}
+    </div>
   </main>;
 }
 

@@ -1,4 +1,5 @@
 import { CHAT_INSTRUCTIONS, readChatInput, responseText } from "@/lib/ai-chat";
+import { identity, sameOrigin } from "@/lib/account-server";
 
 function chatServiceError(status: number, payload: unknown): { error: string; status: number } {
   const code = payload && typeof payload === "object" && "error" in payload &&
@@ -29,11 +30,14 @@ function allowRequest() {
   return true;
 }
 
-export function GET() {
+export async function GET() {
+  if (!(await identity())?.verified) return Response.json({ error: "Sign in first." }, { status: 401 });
   return Response.json({ configured: Boolean(process.env.OPENAI_API_KEY) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return Response.json({ error: "Invalid origin." }, { status: 403 });
+  if (!(await identity())?.verified) return Response.json({ error: "Sign in first." }, { status: 401 });
   const key = process.env.OPENAI_API_KEY;
   if (!key) return Response.json({ error: "AI chat is not configured." }, { status: 503 });
   const length = Number(request.headers.get("content-length") || 0);

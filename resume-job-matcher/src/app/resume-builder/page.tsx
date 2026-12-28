@@ -79,7 +79,9 @@ export default function ResumeBuilder() {
       }
     } catch {}
     });
-    return () => { active = false; };
+    const onDraftLoaded = () => setSavedAvailable(!!localStorage.getItem(scopedKey(KEY)));
+    window.addEventListener("rolviora-draft-loaded", onDraftLoaded);
+    return () => { active = false; window.removeEventListener("rolviora-draft-loaded", onDraftLoaded); };
   }, []);
   function set<K extends keyof ResumeDraft>(key: K, value: ResumeDraft[K]) { setDraft(d => ({ ...d, [key]: value })); }
   function update(key: "education"|"projects"|"experience"|"certificates", id: string, field: string, value: string | boolean) {
@@ -116,7 +118,11 @@ export default function ResumeBuilder() {
     } catch { setMessage("This is not a valid Rolviora draft file."); }
   }
   function saveLocal() {
-    try { localStorage.setItem(scopedKey(KEY),JSON.stringify(draft)); setSavedAvailable(true); setMessage("Draft saved in this browser on this device."); }
+    try {
+      localStorage.setItem(scopedKey(KEY),JSON.stringify(draft));
+      window.dispatchEvent(new Event("rolviora-draft-saved"));
+      setSavedAvailable(true); setMessage("Draft saved. Account sync will run automatically.");
+    }
     catch { setMessage("Could not save in this browser. Use Download editable draft instead."); }
   }
   function loadLocal() {
@@ -167,7 +173,7 @@ export default function ResumeBuilder() {
         <input ref={jsonFile} type="file" accept=".json,application/json" hidden onChange={e => { void importJson(e.target.files?.[0]); e.target.value=""; }} />
         <button disabled={busy} onClick={() => resumeFile.current?.click()} className={actionClass}><Upload className="h-4 w-4" /> Import resume</button>
         <button onClick={() => jsonFile.current?.click()} className={actionClass}>Import editable draft</button>
-        <button onClick={saveLocal} className={actionClass}><Save className="h-4 w-4" /> Save on this device</button>
+        <button onClick={saveLocal} className={actionClass}><Save className="h-4 w-4" /> Save draft</button>
         {savedAvailable && <button onClick={loadLocal} className={actionClass}>Load saved draft</button>}
         <button onClick={downloadDraft} className={actionClass}>Download editable draft</button>
       </div>

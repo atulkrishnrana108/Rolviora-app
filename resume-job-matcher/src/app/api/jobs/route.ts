@@ -1,6 +1,6 @@
 import { db, dbReady } from "@/db";
 import { jobs } from "@/db/schema";
-import { savedIds } from "@/lib/account-server";
+import { identity, savedIds } from "@/lib/account-server";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { SEED_JOBS } from "@/lib/seed-data";
@@ -35,6 +35,7 @@ async function ensureSeeded() {
 }
 
 export async function GET(req: NextRequest) {
+  if (!(await identity())?.verified) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   await dbReady;
   await ensureSeeded();
   const { searchParams } = new URL(req.url);
