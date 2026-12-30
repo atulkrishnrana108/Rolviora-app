@@ -8,6 +8,7 @@ import { accentBootstrap } from "@/lib/theme-accent";
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F8FAFC" };
 
 export const metadata: Metadata = {
+  verification: { google: 'fEx1dR7ugiOpYN_XbipJThumgZtB89KIrk5Vsz8_9OY' },
   title: "Rolviora — Resume to Job AI | Test Your Resume, Find Jobs You Qualify For",
   description: "Upload your resume, discover which jobs you can get with your current skills, what skills & projects to add, and search jobs by country, city, full-time, part-time, hybrid & more.",
 };
