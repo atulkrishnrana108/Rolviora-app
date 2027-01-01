@@ -8,7 +8,7 @@ export default function SignInLink() {
   useEffect(() => {
     let active = true;
     const check = () => fetch("/api/account", { cache:"no-store" }).then(r => r.json())
-      .then(d => { if (active) setSignedIn(!!(d.user?.email || d.user?.phone)); }).catch(() => {});
+      .then(d => { if (active) setSignedIn(!!d.user?.verified); }).catch(() => {});
     void check(); window.addEventListener("focus",check);
     return () => { active = false; window.removeEventListener("focus",check); };
   }, []);

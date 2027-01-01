@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { setScope } from "@/lib/account-storage";
 import { AccountAccess } from "@/lib/account-access";
+import FeaturePreview from "@/components/FeaturePreview";
+import PublicJobs from "@/components/PublicJobs";
 
 export default function AccountBoundary({ children }: { children: ReactNode }) {
   const [error, setError] = useState(false);
   const [verified, setVerified] = useState<boolean | null>(null);
   const path = usePathname();
-  const router = useRouter();
-  const publicCategory = path.startsWith("/careers/");
+  const publicPage = path === "/" || path === "/account" || path.startsWith("/careers/");
   useEffect(() => {
     let active = true;
     let sequence = 0;
@@ -43,19 +43,12 @@ export default function AccountBoundary({ children }: { children: ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => { active = false; window.removeEventListener("focus", check); window.removeEventListener("storage", onStorage); };
   }, []);
-  useEffect(() => {
-    if (verified === false && path !== "/account" && !publicCategory) {
-      const next = window.location.pathname + window.location.search;
-      router.replace("/account?next=" + encodeURIComponent(next));
-    }
-  }, [verified, path, router, publicCategory]);
-  if (publicCategory) return <AccountAccess.Provider value={false}>{children}</AccountAccess.Provider>;
-  if (error) return <main className="mx-auto max-w-md p-8" role="alert">
-    Could not verify your session. <button className="font-bold underline" onClick={() => window.location.reload()}>Retry</button>
-  </main>;
-  if (verified === null || (!verified && path !== "/account")) return <main className="p-8 text-center">
-    <p>Checking your session…</p><Link href="/account" className="font-bold underline">Open sign in</Link>
-  </main>;
+  // Public pages remain available while a session is being checked.
+  if (publicPage) return <AccountAccess.Provider value={!!verified}>{children}</AccountAccess.Provider>;
+  if (!verified) return <AccountAccess.Provider value={false}>
+    {error && <p role="status" className="px-5 pt-3 text-center text-sm">Session check unavailable. Public browsing is still available.</p>}
+    {path === "/jobs" ? <PublicJobs /> : <FeaturePreview path={path} />}
+  </AccountAccess.Provider>;
   return <AccountAccess.Provider value={verified}>
     <div className="account-content">{children}</div>
   </AccountAccess.Provider>;

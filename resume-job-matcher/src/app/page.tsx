@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Briefcase, FileSearch, FileText, Layers, Sparkles } from "lucide-react";
 import { Localized } from "@/components/LanguagePicker";
 import SkillMatchHeroScene from "@/components/SkillMatchHeroScene";
+import PublicJobHighlights from "@/components/PublicJobHighlights";
 import "./hero-scene.css";
 
 const actions = [
@@ -36,13 +37,14 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <details className="more-tools">
-        <summary className="cursor-pointer font-extrabold text-slate-800"><Layers className="mr-2 inline h-5 w-5 text-indigo-600" /> <Localized>More career tools</Localized></summary>
+      <PublicJobHighlights />
+      <section className="more-tools">
+        <h2 className="font-extrabold text-slate-800"><Layers className="mr-2 inline h-5 w-5 text-indigo-600" /> <Localized>More career tools</Localized></h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          {[["Job description match", "/jd-match"], ["Career tools", "/career"], ["Saved jobs", "/saved"], ["Analysis history", "/history"], ["Career categories", "/careers/remote-ai-jobs"], ["Account", "/account"]].map(([label, href]) =>
+          {[["Job description match", "/jd-match"], ["Career tools", "/career"], ["Skill proof", "/skill-proof"], ["Post a job", "/employers"], ["Saved jobs", "/saved"], ["Analysis history", "/history"], ["Career categories", "/careers/remote-ai-jobs"]].map(([label, href]) =>
             <Link key={href} href={href} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-indigo-700"><Localized>{label}</Localized></Link>)}
         </div>
-      </details>
+      </section>
     </main>
   );
 }

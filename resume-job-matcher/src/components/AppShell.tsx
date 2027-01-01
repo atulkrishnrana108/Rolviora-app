@@ -7,11 +7,9 @@ import ChatLauncher from "@/components/ChatLauncher";
 import PrivateWorkspaceSync from "@/components/PrivateWorkspaceSync";
 export default function AppShell({ children }: { children: ReactNode }) {
   const verified = useAccountAccess();
-  if (!verified) return <>{children}</>;
   return <>
         <Navbar />
-        <CareerReminders />
-        <PrivateWorkspaceSync />
+        {verified && <><CareerReminders /><PrivateWorkspaceSync /></>}
         {children}
         <footer className="mt-16 border-t border-slate-200 bg-white">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6 md:grid-cols-4 lg:px-8">
@@ -47,6 +45,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
           <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">© 2026 Rolviora — Built for job seekers everywhere.</div>
         </footer>
-        <ChatLauncher />
+        {verified && <ChatLauncher />}
   </>;
 }
