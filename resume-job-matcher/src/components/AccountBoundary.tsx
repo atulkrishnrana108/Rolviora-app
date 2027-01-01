@@ -10,7 +10,7 @@ export default function AccountBoundary({ children }: { children: ReactNode }) {
   const [error, setError] = useState(false);
   const [verified, setVerified] = useState<boolean | null>(null);
   const path = usePathname();
-  const publicPage = path === "/" || path === "/account" || path.startsWith("/careers/");
+  const publicPage = path === "/" || path === "/account" || path === "/market" || path.startsWith("/careers/");
   useEffect(() => {
     let active = true;
     let sequence = 0;

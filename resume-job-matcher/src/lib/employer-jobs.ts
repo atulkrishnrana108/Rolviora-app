@@ -50,7 +50,7 @@ export async function approvedPostings():Promise<Posting[]> {
     if(!p) return [];
     return [{title:p.title,company:p.company,country:p.country,city:p.city,type:p.type,workplace:p.workplace,
       requiredSkills:p.skills,preferredSkills:[],salaryMin:null,salaryMax:null,currency:"",experienceLevel:"Unspecified",
-      description:p.description,postedDaysAgo:Math.max(0,Math.floor((Date.now()-new Date(String(row.created_at)).getTime())/86400000)),
+      description:p.description,publishedAt:new Date(String(row.created_at)).toISOString(),postedDaysAgo:Math.max(0,Math.floor((Date.now()-new Date(String(row.created_at)).getTime())/86400000)),
       applicants:0,logoColor:"#6366F1",isFeatured:false,externalId:"rolviora:"+String(row.id),
       sourceName:"Rolviora employers",applicationUrl:p.applicationUrl,expiresAt:new Date(p.expires+"T23:59:59Z")}];
   });

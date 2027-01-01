@@ -17,7 +17,7 @@ const main = [
   { href: "/jobs", label: "Explore roles", icon: Briefcase },
 ];
 const extra = [
-  ["/jd-match", "Job description match"], ["/career", "Career tools"],
+  ["/market", "Market demand"], ["/jd-match", "Job description match"], ["/career", "Career tools"],
   ["/skill-proof", "Skill proof"], ["/employers", "Post a job"], ["/careers/remote-ai-jobs", "Career categories"], ["/account", "Account"], ["/saved", "Saved jobs"], ["/history", "Analysis history"],
 ];
 

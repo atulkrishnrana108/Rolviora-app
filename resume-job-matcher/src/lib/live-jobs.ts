@@ -11,6 +11,7 @@ export type Posting = {
   currency: string; experienceLevel: string; description: string; postedDaysAgo: number;
   applicants: number; logoColor: string; isFeatured: boolean; externalId: string;
   sourceName: string; applicationUrl: string; expiresAt: Date | null;
+  publishedAt?: string;
 };
 const clean = (s: string = "") => String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const safeUrl = (s: unknown) => { try { const u = new URL(String(s)); return /^https?:$/.test(u.protocol) ? String(s) : ""; } catch { return ""; } };

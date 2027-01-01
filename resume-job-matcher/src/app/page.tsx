@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Briefcase, FileSearch, FileText, Layers, Sparkles } from "lucide-react";
 import { Localized } from "@/components/LanguagePicker";
 import SkillMatchHeroScene from "@/components/SkillMatchHeroScene";
-import PublicJobHighlights from "@/components/PublicJobHighlights";
+import MarketExplorer from "@/components/MarketExplorer";
+import CandidateWorkflow from "@/components/CandidateWorkflow";
 import "./hero-scene.css";
 
 const actions = [
@@ -37,7 +38,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <PublicJobHighlights />
+      <MarketExplorer />
+      <CandidateWorkflow />
       <section className="more-tools">
         <h2 className="font-extrabold text-slate-800"><Layers className="mr-2 inline h-5 w-5 text-indigo-600" /> <Localized>More career tools</Localized></h2>
         <div className="mt-4 flex flex-wrap gap-2">

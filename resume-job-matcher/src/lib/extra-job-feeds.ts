@@ -58,6 +58,7 @@ async function remotiveRows(): Promise<any[]> {
     if (!Array.isArray(data.jobs)) throw Error("Invalid Remotive feed");
     const payload = data.jobs.map((j: any) => ({ id: j.id, url: j.url, title: j.title, company_name: j.company_name,
       job_type: j.job_type, publication_date: j.publication_date, candidate_required_location: j.candidate_required_location,
+      salary: plain(j.salary).slice(0,100), company_logo: typeof j.company_logo==="string" ? j.company_logo.slice(0,1000) : "",
       description: plain(j.description).slice(0,12000) }));
     const fetchedAt = new Date();
     await db.insert(jobFeedCache).values({ name: "remotive", payload, fetchedAt }).onConflictDoUpdate({
@@ -66,6 +67,15 @@ async function remotiveRows(): Promise<any[]> {
     return payload;
   })();
   try { return await pending; } finally { pending = undefined; }
+}
+
+// The cache timestamp describes when this source was fetched, even if a refresh fails.
+export async function remotiveSnapshot():Promise<{rows:any[];fetchedAt:string|null;stale:boolean}> {
+  let stale=false;
+  try { await remotiveRows(); } catch { stale=true; }
+  const [cached]=await db.select().from(jobFeedCache).where(eq(jobFeedCache.name,"remotive")).limit(1);
+  if(!cached) throw Error("Remotive snapshot unavailable");
+  return {rows:cached.payload,fetchedAt:cached.fetchedAt.toISOString(),stale};
 }
 
 export async function remotive(p: JobPreferences): Promise<Posting[]> {
