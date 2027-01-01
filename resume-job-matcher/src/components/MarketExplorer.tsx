@@ -30,8 +30,15 @@ function JobRow({job}:{job:MarketJob}) {
     </div>
   </article>;
 }
-export default function MarketExplorer() {
-  const [field,setField]=useState<MarketField>("all"), [country,setCountry]=useState("All locations");
+export type MarketView = "all" | "fields" | "demand" | "recent" | "readiness";
+type MarketProps = {
+  view?: MarketView; field?: MarketField; country?: string;
+  onFieldChange?: (field: MarketField) => void; onCountryChange?: (country: string) => void;
+};
+export default function MarketExplorer({view="all",field:chosenField,country:chosenCountry,onFieldChange,onCountryChange}:MarketProps) {
+  const [localField,setLocalField]=useState<MarketField>("all"), [localCountry,setLocalCountry]=useState("All locations");
+  const field=chosenField ?? localField, country=chosenCountry ?? localCountry;
+  const setField=onFieldChange ?? setLocalField, setCountry=onCountryChange ?? setLocalCountry;
   const [data,setData]=useState<MarketResponse|null>(null), [error,setError]=useState(""), [retry,setRetry]=useState(0);
   const [loading,setLoading]=useState(true);
   useEffect(()=>{
@@ -46,7 +53,8 @@ export default function MarketExplorer() {
     return ()=>controller.abort();
   },[field,country,retry]);
   const selected=MARKET_FIELDS.find(f=>f.id===field)?.label || "All fields";
-  return <section className="mt-10 space-y-6" aria-label="Market explorer">
+  return <section className={view==="all"?"mt-10 space-y-6":"space-y-5"} aria-label="Market explorer">
+    {(view==="all" || view==="fields") && <>
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div><p className="section-kicker">Explore by field</p><h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">Explore career fields</h2>
         <p className="mt-2 text-sm text-slate-600">Choose a field to see recent listings and requested skills.</p></div>
@@ -56,7 +64,7 @@ export default function MarketExplorer() {
         </select>
       </label>
     </div>
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+    <div className="market-field-grid grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       {MARKET_FIELDS.map(f=>{
         const Icon=icons[f.id], count=data?.fields.find(x=>x.id===f.id)?.count;
         return <button key={f.id} type="button" aria-pressed={field===f.id} onClick={()=>setField(field===f.id?"all":f.id)}
@@ -67,7 +75,20 @@ export default function MarketExplorer() {
         </button>;
       })}
     </div>
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    </>}
+    {view!=="all" && view!=="fields" && <div className="grid gap-3 sm:grid-cols-2">
+      <label className="text-sm font-bold text-slate-700">Career field
+        <select value={field} onChange={e=>setField(e.target.value as MarketField)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+          <option value="all">All fields</option>{MARKET_FIELDS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}
+        </select>
+      </label>
+      <label className="text-sm font-bold text-slate-700">Location
+        <select value={country} onChange={e=>setCountry(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+          {MARKET_COUNTRIES.map(c=><option key={c}>{c}</option>)}
+        </select>
+      </label>
+    </div>}
+    {(view==="all" || view==="demand") && <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="section-kicker">Market demand</p><h3 className="mt-1 text-2xl font-extrabold">{selected}</h3></div>
         {field!=="all" && <button onClick={()=>setField("all")} className="rounded-full border px-4 py-2 text-sm font-bold text-indigo-700">All fields</button>}
@@ -75,7 +96,7 @@ export default function MarketExplorer() {
       {loading ? <p role="status" className="mt-4">Loading market data…</p> : error ?
         <p role="alert" className="mt-4 text-red-700">{error} <button onClick={()=>setRetry(n=>n+1)} className="inline-flex items-center gap-1 font-bold underline"><RefreshCw size={14}/> Retry</button></p> : data && <>
         <p className="mt-2 text-sm text-slate-600">{data.currentCount} distinct listings in the last 30 days · {country}. Based on available source postings.</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className={view==="all"?"mt-5 grid gap-4 md:grid-cols-2":"mt-5 grid gap-4"}>
           <section className="rounded-2xl bg-slate-50 p-4">
             <h4 className="flex items-center gap-2 font-extrabold"><BarChart3 size={19} className="text-indigo-700"/> Most requested skills</h4>
             {!data.skills.length && <p className="mt-3 text-sm text-slate-600">No recognized skills in this sample.</p>}
@@ -97,8 +118,8 @@ export default function MarketExplorer() {
           <p className="mt-1">Online postings cover a limited sample. Skills are detected from listing text. Trends compare publication dates among listings still available in these sources and may reflect changes in coverage.</p>
         </div>
       </>}
-    </div>
-    <section>
+    </div>}
+    {(view==="all" || view==="recent") && <section>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-xl font-extrabold"><BriefcaseBusiness size={20} className="text-indigo-700"/> Recent listings</h3>
         <Link href="/jobs" className="flex items-center gap-1 text-sm font-bold text-indigo-700">Browse jobs <ArrowRight size={16}/></Link>
@@ -106,8 +127,8 @@ export default function MarketExplorer() {
       {data?.jobs.length ? <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid md:grid-cols-2 md:divide-x md:divide-slate-200">
         {data.jobs.map(j=><JobRow key={j.id} job={j}/>)}
       </div> : !loading && <p className="text-sm text-slate-600">No recent listings available for this selection.</p>}
-    </section>
-    <ReadinessPanel field={field}/>
+    </section>}
+    {(view==="all" || view==="readiness") && <ReadinessPanel field={field}/>}
   </section>;
 }
 

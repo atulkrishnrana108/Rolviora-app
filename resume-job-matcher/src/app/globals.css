@@ -340,3 +340,46 @@ html[data-account-pending] body::before { content: "Checking account…"; positi
   .career-shortcuts > span { width: 100%; }
   .listing-card { padding: 1rem; }
 }
+
+.career-panels-trigger, .drawer-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 2.5rem; padding: .5rem .8rem; border: 1px solid var(--accent-border);
+  border-radius: .8rem; background: var(--accent-tint); color: var(--accent-ink); font-size: .875rem; font-weight: 750;
+}
+.career-panels-trigger:hover, .drawer-action:hover { background: var(--accent-soft); }
+.career-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0;
+  width: min(42rem, 100%); max-width: 100%; height: 100vh; height: 100dvh; max-height: 100dvh;
+  background: #f5f6fb; color: #17213a; box-shadow: -12px 0 45px #17213a35;
+}
+.career-drawer::backdrop { background: #10182870; }
+.career-drawer-inner { display: flex; flex-direction: column; height: 100%; }
+.career-drawer-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.2rem 1.4rem; background: #fff; border-bottom: 1px solid #dce2ec;
+}
+.drawer-close {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .8rem;
+  border: 1px solid #dce2ec; background: #fff; color: #334155;
+}
+.career-drawer-nav {
+  display: flex; flex-wrap: wrap; gap: .45rem; padding: .8rem 1.4rem;
+  background: #fff; border-bottom: 1px solid #dce2ec;
+}
+.career-drawer-nav button {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .7rem;
+  border: 1px solid #dce2ec; border-radius: .75rem; color: #475569; font-size: .8rem; font-weight: 700;
+}
+.career-drawer-nav button[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent-border); color: var(--accent-ink); }
+.career-drawer-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.4rem; }
+.career-drawer-content > section { margin-top: 0; }
+.career-drawer-content .market-field-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+[data-theme="dark"] .career-drawer { background: #101522; color: #e5e9f4; }
+[data-theme="dark"] :is(.career-drawer-header,.career-drawer-nav,.drawer-close) { background: #1a2233; border-color: #35425a; color: #e5e9f4; }
+[data-theme="dark"] :is(.career-drawer-nav button,.career-panels-trigger,.drawer-action) { border-color: #35425a; color: var(--accent-dark-ink); }
+[data-theme="dark"] :is(.career-drawer-nav button[aria-pressed="true"],.career-panels-trigger,.drawer-action) { background: var(--accent-dark-tint); }
+@media (max-width: 480px) {
+  .career-panels-trigger { padding: .5rem; }
+  .career-drawer-header, .career-drawer-nav, .career-drawer-content { padding: .8rem; }
+  .career-drawer-content .market-field-grid { gap: .5rem; }
+}

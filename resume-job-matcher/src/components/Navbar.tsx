@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, ChevronDown, FileSearch, FileText, Menu, Sparkles, X } from "lucide-react";
+import { Briefcase, ChevronDown, FileSearch, FileText, Menu, PanelRightOpen, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import LanguagePicker from "@/components/LanguagePicker";
 import { useLanguage } from "@/lib/language";
 import ColorPicker from "@/components/ColorPicker";
 import SignInLink from "@/components/SignInLink";
+import CareerPanelsDrawer from "@/components/CareerPanelsDrawer";
 
 const main = [
   { href: "/", label: "Home" },
@@ -25,11 +26,12 @@ export default function Navbar() {
   const path = usePathname();
   const { t } = useLanguage();
   const [mobile, setMobile] = useState(false);
+  const [panelsOpen, setPanelsOpen] = useState(false);
   const more = useRef<HTMLDetailsElement>(null);
   const isActive = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
   function close() { setMobile(false); if (more.current) more.current.open = false; }
   return (
-    <header className="app-header sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <><header className="app-header sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" onClick={close} className="flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
@@ -46,6 +48,8 @@ export default function Navbar() {
           </details>
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
+          <button type="button" className="career-panels-trigger" title="Career panels" aria-label="Open career panels" aria-haspopup="dialog" aria-expanded={panelsOpen}
+            onClick={()=>{close();setPanelsOpen(true);}}><PanelRightOpen size={19}/><span className="hidden sm:inline xl:hidden">Panels</span><span className="hidden xl:inline">Career panels</span></button>
           <SignInLink />
           <div className="hidden items-center gap-2 lg:flex"><LanguagePicker /><ColorPicker /><ThemeToggle /></div>
           <button type="button" aria-label={mobile ? "Close navigation" : "Open navigation"} aria-expanded={mobile} aria-controls="mobile-navigation" onClick={() => setMobile(!mobile)}
@@ -57,7 +61,7 @@ export default function Navbar() {
         {[...main.map(x => [x.href,x.label]), ...extra].map(([href,label]) => <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined}
           className={`block rounded-xl px-3 py-2.5 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-700"}`}>{t(label)}</Link>)}
       </nav>}
-    </header>
+    </header><CareerPanelsDrawer open={panelsOpen} onClose={()=>setPanelsOpen(false)}/></>
   );
 }
 
