@@ -8,6 +8,8 @@ import CountryPhoneInput from "@/components/CountryPhoneInput";
 import { phoneFromInput, type CountryCode } from "@/lib/phone-input";
 import { flushPrivateSync } from "@/lib/private-sync-client";
 import { Sparkles, ShieldCheck } from "lucide-react";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
+import { useAccountAccess } from "@/lib/account-access";
 
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5";
 const primary = "rounded-full bg-indigo-700 px-5 py-2.5 font-bold text-white disabled:opacity-50";
@@ -15,6 +17,7 @@ const secondary = "rounded-full border border-indigo-200 bg-white px-4 py-2 text
 type User = { id: string; email: string | null; phone: string | null; verified: boolean };
 export default function AccountPage() {
   const { t } = useLanguage();
+  const verifiedAccess = useAccountAccess();
   const [user,setUser] = useState<User | null>(null);
   const [loaded,setLoaded] = useState(false);
   const [configured,setConfigured] = useState(false);
@@ -31,10 +34,29 @@ export default function AccountPage() {
   const [message,setMessage] = useState("");
   const signedIn = !!(user?.email || user?.phone);
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("google_error");
+    if (error) setMessage(({ unavailable:"Google login is not configured yet.", recent:"Sign in again before linking Google.",
+      signed_in:"Sign out before switching accounts.", conflict:"This Google login belongs to another account.",
+      link_required:"An account already uses this email. Sign in with your existing method, then link Google in Account.",
+      cancelled:"Google sign-in was cancelled or expired. Please try again.", failed:"Google sign-in could not be completed. Please try again."
+    } as Record<string,string>)[error] || "Google sign-in could not be completed.");
     fetch("/api/account", { cache:"no-store" }).then(r => { if (!r.ok) throw Error(); return r.json(); })
       .then(d => { setUser(d.user); setConfigured(d.otpConfigured); })
       .catch(() => setMessage("Could not check your account. Please reload.")).finally(() => setLoaded(true));
   }, []);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!verifiedAccess || !user?.verified || !params.has("google")) return;
+    const next = params.get("next") || "/";
+    let target = "/";
+    try {
+      const url = new URL(next, window.location.origin);
+      if (next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") && url.origin === window.location.origin && !url.pathname.startsWith("/api/"))
+        target = url.pathname + url.search + url.hash;
+    } catch { /* Use home. */ }
+    window.location.replace(target);
+  }, [verifiedAccess, user]);
   function reset() { setSent(false); setToken(""); setMessage(""); setPassword(""); }
   function changeChannel(next: Channel) {
     setChannel(next); reset();
@@ -108,10 +130,12 @@ export default function AccountPage() {
       <p>Signed in as <strong>{user?.email || user?.phone}</strong></p>
       {!user?.verified && <p className="text-sm text-amber-700">Verify your existing email to upgrade this password account.</p>}
       <button className={secondary} disabled={busy} onClick={beginLink}>{user?.verified ? "Link another login method" : "Verify existing email"}</button>
+      {user?.verified && <GoogleLoginButton link/>}
       <Link className={secondary} href="/career">{t("Career tools")}</Link>
       <button disabled={busy} className={secondary} onClick={() => void signOut()}>{t("Sign out")}</button>
     </section> : <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
       {linking && <h2 className="text-xl font-bold">{user?.verified ? "Link another login method" : "Verify existing email"}</h2>}
+      {!linking && <><GoogleLoginButton/><div className="flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200"/> or use a code <span className="h-px flex-1 bg-slate-200"/></div></>}
       {!configured && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Email and phone codes are not configured yet. Existing password accounts can still sign in.</p>}
       {legacy && !linking ? <form className="space-y-3" onSubmit={e => { e.preventDefault(); void accountAction("login"); }}>
         <h2 className="font-bold">Existing password account</h2>

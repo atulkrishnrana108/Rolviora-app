@@ -47,14 +47,13 @@ export default function Navbar() {
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
           <SignInLink />
-          <LanguagePicker />
-          <ColorPicker />
-          <ThemeToggle />
+          <div className="hidden items-center gap-2 lg:flex"><LanguagePicker /><ColorPicker /><ThemeToggle /></div>
           <button type="button" aria-label={mobile ? "Close navigation" : "Open navigation"} aria-expanded={mobile} aria-controls="mobile-navigation" onClick={() => setMobile(!mobile)}
             className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 lg:hidden">{mobile ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
       </div>
       {mobile && <nav id="mobile-navigation" aria-label="Mobile navigation" className="mobile-navigation border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
+        <div className="mb-3 flex items-center gap-2 border-b border-slate-200 pb-3"><LanguagePicker /><ColorPicker /><ThemeToggle /></div>
         {[...main.map(x => [x.href,x.label]), ...extra].map(([href,label]) => <Link key={href} href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined}
           className={`block rounded-xl px-3 py-2.5 text-sm font-bold ${isActive(href) ? "bg-indigo-50 text-indigo-800" : "text-slate-700"}`}>{t(label)}</Link>)}
       </nav>}

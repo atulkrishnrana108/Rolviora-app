@@ -1,16 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Briefcase, FileSearch, FileText, Layers, Sparkles } from "lucide-react";
+import { ArrowRight, FileSearch, FileText, Layers, Sparkles } from "lucide-react";
 import { Localized } from "@/components/LanguagePicker";
 import SkillMatchHeroScene from "@/components/SkillMatchHeroScene";
 import MarketExplorer from "@/components/MarketExplorer";
 import CandidateWorkflow from "@/components/CandidateWorkflow";
+import PublicJobHighlights from "@/components/PublicJobHighlights";
 import "./hero-scene.css";
-
-const actions = [
-  { href: "/analyze", title: "Analyze a resume", description: "Compare your skills with the roles you want and explore the gaps.", icon: FileSearch, action: "Start analysis", tone: "indigo" },
-  { href: "/resume-builder", title: "Build a resume", description: "Create or edit a resume and download your finished PDF.", icon: FileText, action: "Open builder", tone: "violet" },
-  { href: "/jobs", title: "Explore opportunities", description: "Find jobs, internships and part-time roles without uploading a resume.", icon: Briefcase, action: "Browse roles", tone: "teal" },
-];
 
 export default function HomePage() {
   return (
@@ -24,20 +19,12 @@ export default function HomePage() {
         </div>
         <SkillMatchHeroScene />
       </section>
-      <section className="mt-9" aria-labelledby="start-heading">
-        <p className="section-kicker"><Localized>Your starting points</Localized></p>
-        <h2 id="start-heading" className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl"><Localized>Choose what to do</Localized></h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {actions.map(({ href, title, description, icon: Icon, action, tone }) => (
-            <article key={href} className="action-card">
-              <span className={`action-icon action-icon-${tone}`}><Icon className="h-6 w-6" /></span>
-              <h3 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900"><Localized>{title}</Localized></h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600"><Localized>{description}</Localized></p>
-              <Link href={href} className="card-action"><Localized>{action}</Localized> <ArrowUpRight className="h-4 w-4" /></Link>
-            </article>
-          ))}
-        </div>
+      <section className="career-shortcuts" aria-label="Resume tools">
+        <span className="text-sm font-bold text-slate-600"><Localized>Resume tools</Localized></span>
+        <Link href="/analyze"><FileSearch size={18}/> <Localized>Analyze a resume</Localized></Link>
+        <Link href="/resume-builder"><FileText size={18}/> <Localized>Build a resume</Localized></Link>
       </section>
+      <PublicJobHighlights />
       <MarketExplorer />
       <CandidateWorkflow />
       <section className="more-tools">
