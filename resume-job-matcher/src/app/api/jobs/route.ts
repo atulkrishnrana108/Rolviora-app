@@ -4,6 +4,7 @@ import { identity, savedIds } from "@/lib/account-server";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { SEED_JOBS } from "@/lib/seed-data";
+import { employerSchemaReady, visibleEmployerJob } from "@/lib/employer-jobs";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ async function ensureSeeded() {
 export async function GET(req: NextRequest) {
   if (!(await identity())?.verified) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   await dbReady;
+  await employerSchemaReady();
   await ensureSeeded();
   const { searchParams } = new URL(req.url);
   const country = searchParams.get("country");
@@ -47,7 +49,7 @@ export async function GET(req: NextRequest) {
   const q = searchParams.get("q");
   const featured = searchParams.get("featured");
 
-  const conditions: any[] = [];
+  const conditions: any[] = [visibleEmployerJob];
   if (country && country !== "All") conditions.push(eq(jobs.country, country));
   if (city && city !== "All") conditions.push(eq(jobs.city, city));
   if (type && type !== "All") conditions.push(eq(jobs.type, type));

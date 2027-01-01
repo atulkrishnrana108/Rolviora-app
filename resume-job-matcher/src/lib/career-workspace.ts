@@ -6,11 +6,12 @@ import type { ResumeDraft } from "./resume-builder";
 export type ApplicationStatus = "Interested" | "Applied" | "Interview" | "Offer" | "Rejected" | "Withdrawn";
 export const STATUSES: ApplicationStatus[] = ["Interested","Applied","Interview","Offer","Rejected","Withdrawn"];
 export type Application = { job: Job; status: ApplicationStatus; deadline: string; interview: string; notes: string; updated: string };
-export type Alert = { sector?: string; level?: string; id: string; query: string; country: string; city: string; types: string[]; workplace: string; seen: string[]; lastChecked: string; newJobs: Job[]; error?: string };
+export type Alert = { sector?: string; level?: string; timezone?: string; worldwide?: boolean; id: string; query: string; country: string; city: string; types: string[]; workplace: string; seen: string[]; lastChecked: string; newJobs: Job[]; error?: string };
 export type Version = { id: string; name: string; draft: ResumeDraft; created: string };
 export type Portfolio = { name: string; headline: string; bio: string; projects: string; certificates: string; links: string };
 export type Offer = { id:string; company:string; role:string; currency:string; salary:number; bonus:number; workplace:string; benefits:string };
-export type Workspace = { quizResults?: { topic:string; score:number; total:number; date:string }[]; completedChallenges?: string[]; offers?: Offer[]; practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; comparisonJobs?: Job[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
+export type SkillProof = {id:string; skill:string; kind:string; description:string; url:string};
+export type Workspace = { skillProof?: SkillProof[]; quizResults?: { topic:string; score:number; total:number; date:string }[]; completedChallenges?: string[]; offers?: Offer[]; practice?: {question:string; answer:string; date:string}[]; roadmap?: {skill:string; done:boolean}[]; comparisonJobs?: Job[]; selectedJob?: Job; applications: Application[]; alerts: Alert[]; versions: Version[]; portfolio: Portfolio };
 const KEY = WORKSPACE_KEY;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 export const emptyWorkspace = (): Workspace => ({applications:[],alerts:[],versions:[],portfolio:{name:"",headline:"",bio:"",projects:"",certificates:"",links:""}});
@@ -35,9 +36,12 @@ export function trackJob(job: Job) {
 export function saveVersion(name: string, draft: ResumeDraft) {
   updateWorkspace(w => ({...w,versions:[{id:uid(),name:name.trim() || "Resume version",draft:JSON.parse(JSON.stringify(draft)),created:new Date().toISOString()},...w.versions]}));
 }
-export function alertParams(a: Pick<Alert,"query"|"country"|"city"|"workplace">, type?: string) {
+export function alertParams(a: Pick<Alert,"query"|"country"|"city"|"workplace"|"timezone"|"worldwide"|"level">, type?: string) {
   const p = new URLSearchParams();
   for (const [key,value] of Object.entries({q:a.query,country:a.country,city:a.city,workplace:a.workplace,type})) if (value && value !== "All") p.set(key,value);
+  if(a.timezone) p.set("timezone",a.timezone);
+  if(a.worldwide) p.set("worldwide","1");
+  if(a.level && a.level!=="All") p.set("level",a.level);
   return p;
 }
 export async function checkAlert(a: Alert): Promise<Alert> {

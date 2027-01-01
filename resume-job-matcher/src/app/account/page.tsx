@@ -49,7 +49,16 @@ export default function AccountPage() {
       writeStored(WORKSPACE_KEY, w); writeStored(DRAFT_KEY, d);
       localStorage.removeItem(WORKSPACE_KEY); localStorage.removeItem(DRAFT_KEY);
     }
-    window.location.assign(stayOnAccount ? "/account" : "/");
+    const next = new URLSearchParams(window.location.search).get("next");
+    let safeNext: string | null = null;
+    if (next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\")) {
+      try {
+        const target = new URL(next, window.location.origin);
+        if (target.origin === window.location.origin && !target.pathname.startsWith("/account"))
+          safeNext = target.pathname + target.search + target.hash;
+      } catch { /* Ignore invalid return addresses. */ }
+    }
+    window.location.assign(safeNext || (stayOnAccount ? "/account" : "/"));
   }
   async function otp(action: "send"|"verify") {
     const target = channel === "phone" && action === "send" ? phoneFromInput(phoneNumber, country) : identifier;

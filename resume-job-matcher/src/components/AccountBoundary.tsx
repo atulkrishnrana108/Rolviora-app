@@ -10,6 +10,7 @@ export default function AccountBoundary({ children }: { children: ReactNode }) {
   const [verified, setVerified] = useState<boolean | null>(null);
   const path = usePathname();
   const router = useRouter();
+  const publicCategory = path.startsWith("/careers/");
   useEffect(() => {
     let active = true;
     let sequence = 0;
@@ -43,8 +44,12 @@ export default function AccountBoundary({ children }: { children: ReactNode }) {
     return () => { active = false; window.removeEventListener("focus", check); window.removeEventListener("storage", onStorage); };
   }, []);
   useEffect(() => {
-    if (verified === false && path !== "/account") router.replace("/account");
-  }, [verified, path, router]);
+    if (verified === false && path !== "/account" && !publicCategory) {
+      const next = window.location.pathname + window.location.search;
+      router.replace("/account?next=" + encodeURIComponent(next));
+    }
+  }, [verified, path, router, publicCategory]);
+  if (publicCategory) return <AccountAccess.Provider value={false}>{children}</AccountAccess.Provider>;
   if (error) return <main className="mx-auto max-w-md p-8" role="alert">
     Could not verify your session. <button className="font-bold underline" onClick={() => window.location.reload()}>Retry</button>
   </main>;

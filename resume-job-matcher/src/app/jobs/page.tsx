@@ -20,7 +20,15 @@ export default function JobsPage() {
   const [alertMessage,setAlertMessage] = useState("");
   const [workplace, setWorkplace] = useState("All");
   const [level, setLevel] = useState("All");
+  const [timezone,setTimezone]=useState("");
+  const [worldwide,setWorldwide]=useState(false);
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("q")) setQ(params.get("q") || "");
+    if (params.get("workplace") === "Remote") setWorkplace("Remote");
+  }, []);
 
   const cities = useMemo(() => country === "All" ? ["All"] : (CITIES_BY_COUNTRY[country] || ["All"]), [country]);
 
@@ -34,6 +42,8 @@ export default function JobsPage() {
 
       if (workplace !== "All") params.set("workplace", workplace);
       if (level !== "All") params.set("level", level);
+      if (timezone) params.set("timezone",timezone);
+      if (worldwide) params.set("worldwide","1");
       const query = q.trim() || (SECTORS[sector]?.[0] || "");
       if (query) params.set("q", query);
       try {
@@ -60,17 +70,17 @@ export default function JobsPage() {
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }, 400);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [country, city, types, sector, workplace, level, q, retry]);
+  }, [country, city, types, sector, workplace, level, q, retry, timezone, worldwide]);
 
   function clearAll() {
-    setQ(""); setCountry("All"); setCity("All"); setTypes([]); setSector("All"); setWorkplace("All"); setLevel("All");
+    setQ(""); setCountry("All"); setCity("All"); setTypes([]); setSector("All"); setWorkplace("All"); setLevel("All"); setTimezone(""); setWorldwide(false);
   }
 
-  const activeCount = [country, city, workplace, level, sector].filter(v => v !== "All").length + (q ? 1 : 0) + types.length;
+  const activeCount = [country, city, workplace, level, sector].filter(v => v !== "All").length + (q ? 1 : 0) + types.length + (timezone ? 1 : 0) + (worldwide ? 1 : 0);
 
   function toggleType(t: string) { setTypes(old => t === "All" ? [] : old.includes(t) ? old.filter(v => v !== t) : [...old,t]); }
   async function saveAlert() {
-    const alert: Alert = {id:uid(),sector,level,query:q.trim() || SECTORS[sector]?.[0] || "",country,city,types,workplace,seen:[],lastChecked:"",newJobs:[]};
+    const alert: Alert = {id:uid(),sector,level,timezone,worldwide,query:q.trim() || SECTORS[sector]?.[0] || "",country,city,types,workplace,seen:[],lastChecked:"",newJobs:[]};
     updateWorkspace(w => ({...w,alerts:[alert,...w.alerts]}));
     setAlertMessage("Search saved. Establishing its first baseline…");
     try { const checked = await checkAlert(alert); updateWorkspace(w => ({...w,alerts:w.alerts.map(a => a.id === alert.id ? checked : a)})); setAlertMessage("Alert saved in Career Tools."); }
@@ -79,6 +89,13 @@ export default function JobsPage() {
 
   const filterPanel = (
     <div className="space-y-5">
+      <label className="block text-sm font-semibold">Remote UTC offset
+        <select className="mt-1 block w-full rounded-xl border p-2" value={timezone} onChange={e=>setTimezone(e.target.value)}>
+          <option value="">Any / unspecified</option>{["UTC-08:00","UTC-05:00","UTC+00:00","UTC+01:00","UTC+05:30","UTC+08:00","UTC+10:00"].map(z=><option key={z}>{z}</option>)}
+        </select>
+      </label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={worldwide} onChange={e=>setWorldwide(e.target.checked)}/> Worldwide eligible only</label>
+      <p className="text-xs text-slate-500">Filters use explicit listing information. Confirm eligibility with the employer.</p>
       <div>
         <label className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Sector
           <select className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm" value={sector} onChange={e => setSector(e.target.value)}>

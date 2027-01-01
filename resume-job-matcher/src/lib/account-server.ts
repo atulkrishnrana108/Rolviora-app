@@ -91,10 +91,10 @@ export async function verifyPassword(password: string, hash: string | null | und
   const key = await derive(password, good ? salt : "00000000000000000000000000000000", 64) as Buffer;
   return good && timingSafeEqual(key, Buffer.from(hex, "hex"));
 }
-export async function allowAuthAttempt(req: NextRequest) {
+export async function allowAuthAttempt(req: NextRequest, purpose = "auth") {
   await accountSchemaReady();
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const key = digest("auth:" + ip);
+  const key = digest(purpose + ":" + ip);
   const now = new Date();
   const cutoff = new Date(Date.now() - 15 * 60 * 1000);
   const [row] = await db.insert(authLimits).values({ key, count: 1, windowStart: now }).onConflictDoUpdate({

@@ -3,6 +3,7 @@ import { jobs } from "@/db/schema";
 import { extractSkills } from "@/lib/skills";
 import { matchesPreferences, matchesRole, matchesSearch, listingType, roleQuery, type JobPreferences } from "@/lib/job-preferences";
 import { youth4work, remotive } from "@/lib/extra-job-feeds";
+import { approvedPostings } from "@/lib/employer-jobs";
 
 export type Posting = {
   title: string; company: string; country: string; city: string; type: string; workplace: string;
@@ -90,6 +91,7 @@ export async function searchLiveJobs(p: JobPreferences) {
   const tasks: Promise<Posting[]>[] = [];
   const names: string[] = [];
   const queue = (name: string, task: Promise<Posting[]>) => { names.push(name); tasks.push(task); };
+  queue("Rolviora employers", approvedPostings());
   if (!p.workplace || p.workplace === "All" || p.workplace === "Remote") {
     if (!p.city || p.city === "All" || p.city.toLowerCase() === "remote") queue("Himalayas", himalayas(p));
   }

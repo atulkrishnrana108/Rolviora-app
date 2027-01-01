@@ -18,7 +18,7 @@ const main = [
 ];
 const extra = [
   ["/jd-match", "Job description match"], ["/career", "Career tools"],
-  ["/account", "Account"], ["/saved", "Saved jobs"], ["/history", "Analysis history"],
+  ["/skill-proof", "Skill proof"], ["/employers", "Post a job"], ["/careers/remote-ai-jobs", "Career categories"], ["/account", "Account"], ["/saved", "Saved jobs"], ["/history", "Analysis history"],
 ];
 
 export default function Navbar() {
