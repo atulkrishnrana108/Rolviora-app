@@ -5,7 +5,7 @@ import AccountBoundary from "@/components/AccountBoundary";
 import AppShell from "@/components/AppShell";
 import { accentBootstrap } from "@/lib/theme-accent";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F8FAFC" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6f2eb" };
 
 export const metadata: Metadata = {
   verification: { google: 'fEx1dR7ugiOpYN_XbipJThumgZtB89KIrk5Vsz8_9OY' },

@@ -193,32 +193,34 @@
 .skillmatch-hero-theme {
   min-width: 0;
   --accent-soft: color-mix(in srgb, var(--accent-main) 48%, white);
-  --accent-dark-ink: var(--accent-ink, #4035af);
-  --bg-subtle: #f1f5f9;
+  --accent-dark-ink: var(--accent-ink, #893f2c);
+  --bg-subtle: #f0ebe3;
   --surface-card-strong: rgba(255, 255, 255, .96);
   --surface-glass: rgba(255, 255, 255, .82);
   --surface-paper: rgba(255, 255, 255, .95);
-  --surface-paper-layer: rgba(225, 231, 248, .9);
-  --border-glass: rgba(51, 65, 85, .16);
+  --surface-paper-layer: rgba(235, 222, 209, .9);
+  --border-glass: rgba(77, 66, 59, .16);
   --border-specular: rgba(255, 255, 255, .95);
-  --ink-primary: #17213a;
-  --ink-secondary: #334155;
-  --ink-muted: #526079;
-  --shadow-ambient: rgba(30, 41, 85, .18);
-  --shadow-deep: rgba(30, 41, 85, .28);
+  --ink-primary: #29221e;
+  --ink-secondary: #4d423b;
+  --ink-muted: #63574e;
+  --shadow-ambient: rgba(55, 46, 41, .18);
+  --shadow-deep: rgba(55, 46, 41, .28);
 }
 [data-theme="dark"] .skillmatch-hero-theme {
+  --accent-tint: var(--accent-dark-tint);
+  --accent-soft: color-mix(in srgb, var(--accent-main) 35%, #302722);
   --accent-dark-ink: color-mix(in srgb, var(--accent-main) 32%, white);
-  --bg-subtle: #151d2d;
-  --surface-card-strong: rgba(26, 34, 51, .96);
-  --surface-glass: rgba(26, 34, 51, .85);
-  --surface-paper: rgba(26, 34, 51, .96);
-  --surface-paper-layer: rgba(45, 56, 82, .9);
-  --border-glass: rgba(204, 215, 244, .18);
-  --border-specular: rgba(204, 215, 244, .2);
-  --ink-primary: #eef1fa;
-  --ink-secondary: #c7d1e4;
-  --ink-muted: #a9b8d1;
+  --bg-subtle: #29201b;
+  --surface-card-strong: rgba(48, 39, 34, .96);
+  --surface-glass: rgba(48, 39, 34, .85);
+  --surface-paper: rgba(48, 39, 34, .96);
+  --surface-paper-layer: rgba(67, 48, 39, .9);
+  --border-glass: rgba(217, 201, 188, .18);
+  --border-specular: rgba(217, 201, 188, .2);
+  --ink-primary: #f3eae0;
+  --ink-secondary: #d9c9bc;
+  --ink-muted: #beac9d;
   --shadow-ambient: rgba(0, 0, 0, .35);
   --shadow-deep: rgba(0, 0, 0, .55);
 }

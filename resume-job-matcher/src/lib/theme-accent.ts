@@ -1,12 +1,12 @@
-export const DEFAULT_ACCENT = "#4f46e5";
+export const DEFAULT_ACCENT = "#a34f36";
 export const ACCENT_KEY = "skillmatch-accent";
 export const ACCENT_PRESETS = [
-  { name: "Indigo", color: DEFAULT_ACCENT },
-  { name: "Ocean", color: "#087f8c" },
-  { name: "Rose", color: "#be185d" },
-  { name: "Forest", color: "#15803d" },
-  { name: "Amber", color: "#b45309" },
-  { name: "Violet", color: "#7c3aed" },
+  { name: "Terracotta", color: DEFAULT_ACCENT },
+  { name: "Copper", color: "#925a38" },
+  { name: "Rose", color: "#a34c62" },
+  { name: "Ochre", color: "#8b5e22" },
+  { name: "Cocoa", color: "#754b3d" },
+  { name: "Plum", color: "#694b70" },
 ];
 
 const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -35,7 +35,7 @@ function palette(color: string): Record<string, string> {
   const base = whiteSafe(color);
   const vars: Record<string, string> = {};
   const amounts = [0.95, 0.88, 0.74, 0.57, 0.32, 0.12];
-  for (const [name, hue] of [["indigo", base], ["violet", whiteSafe(mix(base, "#7c3aed", 0.22))]]) {
+  for (const [name, hue] of [["indigo", base], ["violet", whiteSafe(mix(base, "#a97832", 0.22))]]) {
     shades.forEach((shade, i) => {
       vars["--color-" + name + "-" + shade] = i < 6 ? mix(hue, "#ffffff", amounts[i]) :
         i === 6 ? hue : mix(hue, "#000000", [0.16, 0.31, 0.46, 0.64][i - 7]);
@@ -44,9 +44,9 @@ function palette(color: string): Record<string, string> {
   Object.assign(vars, {
     "--accent-main": base, "--accent-ink": mix(base, "#000000", 0.16),
     "--accent-soft": mix(base, "#ffffff", 0.86), "--accent-tint": mix(base, "#ffffff", 0.94),
-    "--accent-border": mix(base, "#ffffff", 0.72), "--accent-wash": mix("#e1f4f2", base, 0.18),
-    "--accent-dark-ink": mix(base, "#ffffff", 0.65), "--accent-dark-tint": mix(base, "#1a2233", 0.32),
-    "--accent-dark-hero": mix(base, "#1a2233", 0.72),
+    "--accent-border": mix(base, "#ffffff", 0.72), "--accent-wash": mix("#f2e4d4", base, 0.18),
+    "--accent-dark-ink": mix(base, "#ffffff", 0.65), "--accent-dark-tint": mix(base, "#302722", 0.32),
+    "--accent-dark-hero": mix(base, "#302722", 0.72),
   });
   return vars;
 }

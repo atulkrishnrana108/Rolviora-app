@@ -594,7 +594,7 @@ export function SkillMatchHero3D({
                     </h3>
                     <CheckCircle2
                       className="h-3.5 w-3.5 shrink-0"
-                      style={{ color: "var(--accent-main)" }}
+                      style={{ color: "var(--accent-dark-ink)" }}
                     />
                   </div>
                   <p className="truncate text-[11px] font-medium text-[var(--ink-secondary)]">
@@ -743,7 +743,7 @@ export function SkillMatchHero3D({
               {resume.atsScore}/100{" "}
               <span
                 className="text-[11px] font-semibold"
-                style={{ color: "var(--accent-main)" }}
+                style={{ color: "var(--accent-dark-ink)" }}
               >
                 Optimal
               </span>
@@ -900,7 +900,7 @@ export function SkillMatchHero3D({
                 type="button"
                 onClick={() => onInspectJob?.(activeJob.id)}
                 className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold transition-opacity hover:opacity-80 focus:outline-none focus-visible:underline"
-                style={{ color: "var(--accent-main)" }}
+                style={{ color: "var(--accent-dark-ink)" }}
               >
                 Explore jobs
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -930,12 +930,12 @@ export function SkillMatchHero3D({
         >
           {effectiveReducedMotion ? (
             <>
-              <Play className="h-3 w-3" style={{ color: "var(--accent-main)" }} />
+              <Play className="h-3 w-3" style={{ color: "var(--accent-dark-ink)" }} />
               <span>{osReducedMotion ? "Reduced Motion" : "Resume 3D"}</span>
             </>
           ) : (
             <>
-              <Pause className="h-3 w-3" style={{ color: "var(--accent-main)" }} />
+              <Pause className="h-3 w-3" style={{ color: "var(--accent-dark-ink)" }} />
               <span>Pause 3D</span>
             </>
           )}
@@ -946,7 +946,7 @@ export function SkillMatchHero3D({
             className="sm-glass hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold sm:inline-flex"
             style={{ color: "var(--accent-dark-ink)", background: "var(--accent-tint)" }}
           >
-            <Sparkles className="h-3 w-3" style={{ color: "var(--accent-main)" }} />
+            <Sparkles className="h-3 w-3" style={{ color: "var(--accent-dark-ink)" }} />
             <span>
               {activeSkillBadge.name} · {activeSkillBadge.matchImpact}
             </span>
